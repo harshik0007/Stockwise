@@ -1,14 +1,22 @@
+import '../product/product_details1.dart';
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
 
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
+import 'package:flutter_application_1/sales/record_sales_screen.dart';
+import 'package:flutter_application_1/stock/update_stock_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.onProductsTap});
+
+  final VoidCallback? onProductsTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
+    final now = DateTime.now();
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -82,7 +90,7 @@ class DashboardScreen extends StatelessWidget {
                           child: _buildSummaryCard(
                             icon: Icons.shopping_basket,
                             iconColor: Colors.green,
-                            value: '120',
+                            value: data.products.length.toString(),
                             title: AppStrings.total,
                             subtitle: AppStrings.products,
                           ),
@@ -94,7 +102,7 @@ class DashboardScreen extends StatelessWidget {
                           child: _buildSummaryCard(
                             icon: Icons.production_quantity_limits,
                             iconColor: Colors.blue,
-                            value: '1,245',
+                            value: data.stock.toString(),
                             title: AppStrings.total,
                             subtitle: AppStrings.stock,
                           ),
@@ -106,11 +114,50 @@ class DashboardScreen extends StatelessWidget {
                           child: _buildSummaryCard(
                             icon: Icons.priority_high,
                             iconColor: Colors.orange,
-                            value: '18',
+                            value: data.low
+                                .where((p) => p.stock > 0)
+                                .length
+                                .toString(),
                             title: AppStrings.lowStock,
                             subtitle: AppStrings.items,
                           ),
                         ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildSummaryCard(
+                            icon: Icons.inventory_2_outlined,
+                            iconColor: Colors.red,
+                            value: data.products
+                                .where((p) => p.stock == 0)
+                                .length
+                                .toString(),
+                            title: AppStrings.outOfStock,
+                            subtitle: AppStrings.items,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildSummaryCard(
+                            icon: Icons.currency_rupee,
+                            iconColor: Colors.green,
+                            value: money(
+                              data.revenue(
+                                monthOf(now),
+                                DateTime(now.year, now.month + 1),
+                              ),
+                            ),
+                            title: AppStrings.totalSales,
+                            subtitle: AppStrings.thisMonth,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Expanded(child: SizedBox.shrink()),
                       ],
                     ),
 
@@ -138,9 +185,7 @@ class DashboardScreen extends StatelessWidget {
                             icon: Icons.inventory_2,
                             iconColor: Colors.orange,
                             title: AppStrings.products,
-                            onTap: () {
-                              // Open Products
-                            },
+                            onTap: onProductsTap ?? () {},
                           ),
                         ),
 
@@ -152,7 +197,12 @@ class DashboardScreen extends StatelessWidget {
                             iconColor: Colors.green,
                             title: AppStrings.recordSale,
                             onTap: () {
-                              // Record sale
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const RecordSalesScreen(),
+                                ),
+                              );
                             },
                           ),
                         ),
@@ -165,7 +215,12 @@ class DashboardScreen extends StatelessWidget {
                             iconColor: Colors.blue,
                             title: AppStrings.updateStock,
                             onTap: () {
-                              // Update stock
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const UpdateStockScreen(),
+                                ),
+                              );
                             },
                           ),
                         ),
@@ -190,40 +245,44 @@ class DashboardScreen extends StatelessWidget {
                           ),
                         ),
 
-                        GestureDetector(
-                          onTap: () {
-                            // Open all products
-                          },
+                        MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            onTap: onProductsTap,
+                            child: const Text(
+                              AppStrings.viewAll,
 
-                          child: const Text(
-                            AppStrings.viewAll,
-
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.blue,
-                              fontWeight: FontWeight.bold,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.blue,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 75),
+                    const SizedBox(height: 12),
 
                     // ==================================================
                     // NO RECENT PRODUCTS
                     // ==================================================
-                    const Center(
-                      child: Text(
-                        AppStrings.noRecentProducts,
-
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
+                    if (data.products.isEmpty)
+                      const Center(child: Text(AppStrings.noRecentProducts)),
+                    for (final p in data.products.take(5))
+                      ListTile(
+                        leading: ProductPhoto(p, width: 40, height: 40),
+                        title: Text(p.name),
+                        subtitle: Text(p.code),
+                        trailing: Text('${p.stock} units'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailsPage(productId: p.id),
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
