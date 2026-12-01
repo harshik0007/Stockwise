@@ -1,3 +1,6 @@
+import '../authentication/account_action.dart';
+import '../data/repositories/user_repository.dart';
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
@@ -10,12 +13,32 @@ class RecordSalesScreen extends StatefulWidget {
   State<RecordSalesScreen> createState() => _RecordSalesScreenState();
 }
 
-class _RecordSalesScreenState extends State<RecordSalesScreen> {
-  String? selectedProduct;
-  String? selectedStock;
+class _RecordSalesScreenState extends State<RecordSalesScreen>
+    with AccountAction<RecordSalesScreen> {
+  int? selectedProduct;
+  final quantityController = TextEditingController();
+  final sellingPriceController = TextEditingController();
+  final noteController = TextEditingController();
+  double totalAmount = 0;
 
   @override
-  Widget build(BuildContext context) {
+  void dispose() {
+    quantityController.dispose();
+    sellingPriceController.dispose();
+    noteController.dispose();
+    super.dispose();
+  }
+
+  void _updateTotalAmount() {
+    final quantity = int.tryParse(quantityController.text) ?? 0;
+    final price = double.tryParse(sellingPriceController.text) ?? 0;
+    setState(() => totalAmount = quantity * price);
+  }
+
+  @override
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
+    final p = data.product(selectedProduct);
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -54,44 +77,36 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
 
                   const SizedBox(height: 5),
 
-                  DropdownButtonFormField<String>(
-                    value: selectedProduct,
+                  DropdownButtonFormField<int>(
+                    isExpanded: true,
+                    value: p?.id,
                     decoration: _inputDecoration(AppStrings.selectProduct),
                     icon: const Icon(Icons.keyboard_arrow_down, size: 20),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'Jhumkha',
-                        child: Text('Jhumkha'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Bangles',
-                        child: Text('Bangles'),
-                      ),
-                    ],
+                    items: data.products
+                        .map(
+                          (p) => DropdownMenuItem<int>(
+                            value: p.id,
+                            child: Text(
+                              '${p.name} (${p.code})',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (value) {
                       setState(() {
                         selectedProduct = value;
+                        sellingPriceController.text = amount(
+                          data.product(value)?.price ?? 0,
+                        );
+                        _updateTotalAmount();
                       });
                     },
                   ),
 
                   const SizedBox(height: 10),
 
-                  // CURRENT STOCK
-                  DropdownButtonFormField<String>(
-                    value: selectedStock,
-                    decoration: _inputDecoration(AppStrings.currentStock),
-                    icon: const Icon(Icons.keyboard_arrow_down, size: 20),
-                    items: const [
-                      DropdownMenuItem(value: '20', child: Text('20')),
-                      DropdownMenuItem(value: '50', child: Text('50')),
-                    ],
-                    onChanged: (value) {
-                      setState(() {
-                        selectedStock = value;
-                      });
-                    },
-                  ),
+                  _buildProductInfo(p),
 
                   const SizedBox(height: 10),
 
@@ -102,7 +117,11 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
 
                   _buildTextField(
                     hintText: AppStrings.enterQuantity,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    controller: quantityController,
+                    onChanged: (_) => _updateTotalAmount(),
                   ),
 
                   const SizedBox(height: 10),
@@ -114,7 +133,11 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
 
                   _buildTextField(
                     hintText: AppStrings.enterSellingPrice,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    controller: sellingPriceController,
+                    onChanged: (_) => _updateTotalAmount(),
                   ),
 
                   const SizedBox(height: 10),
@@ -129,7 +152,10 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
 
                   const SizedBox(height: 5),
 
-                  _buildTextField(hintText: AppStrings.productNote),
+                  _buildTextField(
+                    hintText: AppStrings.productNote,
+                    controller: noteController,
+                  ),
 
                   const SizedBox(height: 18),
 
@@ -138,9 +164,34 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
                     width: double.infinity,
                     height: 46,
                     child: ElevatedButton(
-                      onPressed: () {
-                        // Backend logic will be added in PSEE.
-                      },
+                      onPressed: working
+                          ? null
+                          : () => perform(() async {
+                              if (p == null) {
+                                message('Select a product first.');
+                                return;
+                              }
+                              final quantity = parseUnits(
+                                quantityController.text,
+                              );
+                              final remaining =
+                                  await InventoryRepository.changeStock(
+                                    p.id,
+                                    -quantity,
+                                    noteController.text,
+                                    salePrice: parseMoney(
+                                      sellingPriceController.text,
+                                    ),
+                                  );
+                              if (!mounted) return;
+                              final warn =
+                                  UserRepository.current!.notifications &&
+                                  remaining <= p.minimum;
+                              message(
+                                'Sale recorded. ${warn ? "Low stock: " : ""}$remaining units left.',
+                              );
+                              Navigator.pop(context);
+                            }),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryColor,
                         foregroundColor: Colors.white,
@@ -165,7 +216,6 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
           ),
 
           // BOTTOM NAVIGATION
-          
         ],
       ),
     );
@@ -200,13 +250,48 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
   Widget _buildTextField({
     required String hintText,
     TextInputType? keyboardType,
+    TextEditingController? controller,
+    ValueChanged<String>? onChanged,
   }) {
     return SizedBox(
       height: 36,
       child: TextField(
+        controller: controller,
         keyboardType: keyboardType,
+        onChanged: onChanged,
         decoration: _inputDecoration(hintText),
       ),
+    );
+  }
+
+  Widget _buildProductInfo(Product? p) {
+    final productCode = p?.code ?? '-';
+    final currentStock = p?.stock.toString() ?? '-';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(7),
+      ),
+      child: Column(
+        children: [
+          _buildInfoRow(AppStrings.productCode, productCode),
+          const SizedBox(height: 5),
+          _buildInfoRow(AppStrings.currentStock, currentStock),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 11)),
+        Text(value, style: const TextStyle(fontSize: 11)),
+      ],
     );
   }
 
@@ -231,14 +316,12 @@ class _RecordSalesScreenState extends State<RecordSalesScreen> {
             ),
           ),
 
-          const Text(
-            '0',
+          Text(
+            '₹${totalAmount.toStringAsFixed(2)}',
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
           ),
         ],
       ),
     );
   }
-
-  
 }

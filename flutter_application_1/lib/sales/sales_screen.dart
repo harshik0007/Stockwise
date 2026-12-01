@@ -1,13 +1,25 @@
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
+import 'analytics_screen.dart';
+import 'record_sales_screen.dart';
 
-class SalesScreen extends StatelessWidget {
+class SalesScreen extends StatefulWidget {
   const SalesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<SalesScreen> createState() => _SalesState();
+}
+
+class _SalesState extends State<SalesScreen> {
+  DateTime month = monthOf(DateTime.now());
+  @override
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
+    final next = DateTime(month.year, month.month + 1);
+    final rows = data.between(month, next);
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -23,7 +35,6 @@ class SalesScreen extends StatelessWidget {
         //     Navigator.pop(context);
         //   },
         // ),
-
         title: Text(
           AppStrings.sales,
           style: TextStyle(
@@ -45,7 +56,14 @@ class SalesScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 38,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const RecordSalesScreen(),
+                          ),
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFEAF0FF),
                         foregroundColor: AppColors.primaryColor,
@@ -67,59 +85,44 @@ class SalesScreen extends StatelessWidget {
 
                   const SizedBox(height: 9),
 
-                  // MONTH DROPDOWN
-                  Container(
-                    width: double.infinity,
-                    height: 38,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(7),
+                  DropdownButtonFormField<DateTime>(
+                    value: month,
+                    decoration: const InputDecoration(
+                      labelText: 'Sales month',
+                      prefixIcon: Icon(Icons.calendar_month),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.calendar_month_outlined, size: 18),
-
-                        const SizedBox(width: 10),
-
-                        Text(
-                          AppStrings.thisMonth,
-                          style: TextStyle(
-                            fontSize: AppSizes.extraSmall,
-                            fontWeight: FontWeight.w500,
+                    items: data.months
+                        .map(
+                          (d) => DropdownMenuItem(
+                            value: d,
+                            child: Text(monthLabel(d)),
                           ),
-                        ),
-
-                        const Spacer(),
-
-                        const Icon(Icons.keyboard_arrow_down, size: 22),
-                      ],
-                    ),
+                        )
+                        .toList(),
+                    onChanged: (d) {
+                      if (d != null) setState(() => month = d);
+                    },
                   ),
-
                   const SizedBox(height: 10),
-
-                  // SALE 1
-                  _buildSaleCard(
-                    date: '19 July 2026',
-                    productName: AppStrings.jhumkha,
-                    quantity: '5',
-                    amount: 'Rs.1000',
+                  Expanded(
+                    child: rows.isEmpty
+                        ? const Center(child: Text('No sales this month.'))
+                        : ListView.separated(
+                            itemCount: rows.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 8),
+                            itemBuilder: (context, i) {
+                              final s = rows[i];
+                              return _buildSaleCard(
+                                date: dayLabel(s.date),
+                                productCode: s.code,
+                                productName: s.name,
+                                quantity: s.quantity.toString(),
+                                amount: money(s.total),
+                              );
+                            },
+                          ),
                   ),
-
-                  const SizedBox(height: 9),
-
-                  // SALE 2
-                  _buildSaleCard(
-                    date: '19 July 2026',
-                    productName: AppStrings.bengals,
-                    quantity: '20',
-                    amount: 'Rs.4000',
-                  ),
-
-                  const Spacer(),
-
                   // TOTAL SALES + ANALYZE
                   Row(
                     children: [
@@ -140,7 +143,7 @@ class SalesScreen extends StatelessWidget {
                           ),
                           child: Center(
                             child: Text(
-                              '${AppStrings.totalSales}   ₹5000',
+                              '${AppStrings.totalSales}   ${money(data.revenue(month, next))}',
                               style: TextStyle(
                                 color: AppColors.primaryColor,
                                 fontSize: 10,
@@ -158,7 +161,14 @@ class SalesScreen extends StatelessWidget {
                         width: 82,
                         height: 34,
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => AnalyticsScreen(initial: month),
+                              ),
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFEAF0FF),
                             foregroundColor: AppColors.primaryColor,
@@ -189,7 +199,6 @@ class SalesScreen extends StatelessWidget {
           ),
 
           // BOTTOM NAVIGATION
-          
         ],
       ),
     );
@@ -197,13 +206,14 @@ class SalesScreen extends StatelessWidget {
 
   Widget _buildSaleCard({
     required String date,
+    required String productCode,
     required String productName,
     required String quantity,
     required String amount,
   }) {
     return Container(
       width: double.infinity,
-      height: 66,
+      height: 74,
       padding: const EdgeInsets.fromLTRB(8, 7, 8, 6),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -227,6 +237,13 @@ class SalesScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 9, color: Colors.grey.shade700),
               ),
             ],
+          ),
+
+          const SizedBox(height: 2),
+
+          Text(
+            '${AppStrings.productCode}: $productCode',
+            style: TextStyle(fontSize: 8, color: Colors.grey.shade600),
           ),
 
           const SizedBox(height: 2),
@@ -265,6 +282,4 @@ class SalesScreen extends StatelessWidget {
       ),
     );
   }
-
-  
 }
