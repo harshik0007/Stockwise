@@ -1,3 +1,4 @@
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
@@ -5,33 +6,46 @@ import '../resources/app_text_size.dart';
 import '../widgets/simple_bar_chart.dart';
 
 class AnalyticsScreen extends StatefulWidget {
-  const AnalyticsScreen({super.key});
+  const AnalyticsScreen({super.key, this.initial});
+  final DateTime? initial;
 
   @override
   State<AnalyticsScreen> createState() => _AnalyticsScreenState();
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  String startMonth = 'June 2026';
-  String endMonth = 'June 2026';
-
-  final List<String> months = [
-    'January 2026',
-    'February 2026',
-    'March 2026',
-    'April 2026',
-    'May 2026',
-    'June 2026',
-    'July 2026',
-    'August 2026',
-    'September 2026',
-    'October 2026',
-    'November 2026',
-    'December 2026',
-  ];
-
+  late DateTime startMonth = widget.initial ?? monthOf(DateTime.now());
+  late DateTime endMonth = startMonth;
+  bool leastFirst = false;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
+    final next = DateTime(endMonth.year, endMonth.month + 1);
+    final previous = DateTime(endMonth.year, endMonth.month - 1);
+    final ranged = data.between(startMonth, next);
+    final ranked = data.rankProducts(ranged, leastFirst: leastFirst);
+    final single = startMonth == endMonth;
+    final count = single
+        ? (DateTime(next.year, next.month, 0).day + 6) ~/ 7
+        : 12 * (endMonth.year - startMonth.year) +
+              endMonth.month -
+              startMonth.month +
+              1;
+    final totals = List<int>.filled(count, 0);
+    for (final sale in ranged) {
+      final i = single
+          ? (sale.date.day - 1) ~/ 7
+          : (sale.date.year - startMonth.year) * 12 +
+                sale.date.month -
+                startMonth.month;
+      totals[i] += sale.total;
+    }
+    final labels = List.generate(
+      count,
+      (i) => single
+          ? 'Week ${i + 1}'
+          : monthLabel(DateTime(startMonth.year, startMonth.month + i)),
+    );
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -63,6 +77,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           children: [
             // START MONTH
             _buildMonthDropdown(
+              months: data.months,
               label: AppStrings.startMonth,
               value: startMonth,
               onChanged: (value) {
@@ -70,6 +85,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
                 setState(() {
                   startMonth = value;
+                  if (endMonth.isBefore(value)) endMonth = value;
                 });
               },
             ),
@@ -78,6 +94,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
             // END MONTH
             _buildMonthDropdown(
+              months: data.months
+                  .where((d) => !d.isBefore(startMonth))
+                  .toList(),
               label: AppStrings.endMonth,
               value: endMonth,
               onChanged: (value) {
@@ -116,10 +135,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
                   const SizedBox(height: 4),
 
-                  SimpleBarChart(
-                    values: const [10000, 20000, 15000, 25000],
-                    labels: const ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                  ),
+                  if (ranged.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Text('No sales in this period.'),
+                    )
+                  else
+                    LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: SizedBox(
+                          width: (labels.length * 64.0 + 40)
+                              .clamp(box.maxWidth, double.infinity)
+                              .toDouble(),
+                          child: SimpleBarChart(
+                            values: totals.map((n) => n / 100).toList(),
+                            labels: labels,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -145,7 +180,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    '${AppStrings.totalSales} = ₹70,000',
+                    '${AppStrings.totalSales} = ${money(data.revenue(startMonth, next))}',
                     style: TextStyle(
                       fontSize: 10,
                       color: AppColors.primaryColor,
@@ -188,7 +223,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   const SizedBox(height: 12),
 
                   Text(
-                    '${AppStrings.currentMonth}              ₹70,000',
+                    '${monthLabel(endMonth)}     ${money(data.revenue(endMonth, next))}',
                     style: TextStyle(
                       fontSize: AppSizes.extraSmall,
                       fontWeight: FontWeight.w600,
@@ -198,7 +233,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   const SizedBox(height: 8),
 
                   Text(
-                    '${AppStrings.previousMonth}           ₹50,000',
+                    '${monthLabel(previous)}     ${money(data.revenue(previous, endMonth))}',
                     style: TextStyle(
                       fontSize: AppSizes.extraSmall,
                       fontWeight: FontWeight.w600,
@@ -207,6 +242,34 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 20),
+            Text(
+              'Product sales',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Most sold')),
+                ButtonSegment(value: true, label: Text('Least sold')),
+              ],
+              selected: {leastFirst},
+              onSelectionChanged: (selection) {
+                setState(() => leastFirst = selection.single);
+              },
+            ),
+            if (ranked.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('No products to rank.'),
+              ),
+            for (final product in ranked)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(product.name),
+                subtitle: Text('${product.code} · ${product.units} units sold'),
+                trailing: Text(money(product.revenue)),
+              ),
           ],
         ),
       ),
@@ -215,13 +278,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Widget _buildMonthDropdown({
     required String label,
-    required String value,
-    required ValueChanged<String?> onChanged,
+    required List<DateTime> months,
+    required DateTime value,
+    required ValueChanged<DateTime?> onChanged,
   }) {
-    return DropdownButtonFormField<String>(
+    return DropdownButtonFormField<DateTime>(
       value: value,
       decoration: InputDecoration(
-        hintText: label,
+        labelText: label,
         prefixIcon: const Icon(Icons.calendar_month_outlined, size: 18),
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         enabledBorder: OutlineInputBorder(
@@ -235,9 +299,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
       icon: const Icon(Icons.keyboard_arrow_down, size: 22),
       items: months.map((month) {
-        return DropdownMenuItem<String>(
+        return DropdownMenuItem<DateTime>(
           value: month,
-          child: Text(month, style: TextStyle(fontSize: AppSizes.extraSmall)),
+          child: Text(
+            monthLabel(month),
+            style: TextStyle(fontSize: AppSizes.extraSmall),
+          ),
         );
       }).toList(),
       onChanged: onChanged,

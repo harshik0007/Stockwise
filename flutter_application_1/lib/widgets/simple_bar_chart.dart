@@ -39,7 +39,7 @@ class BarChartPainter extends CustomPainter {
 
     const double leftPadding = 32;
     const double rightPadding = 8;
-    const double topPadding = 10;
+    const double topPadding = 16;
     const double bottomPadding = 25;
 
     final double chartWidth = size.width - leftPadding - rightPadding;
@@ -78,15 +78,10 @@ class BarChartPainter extends CustomPainter {
     // Y AXIS LABELS
     // -------------------------
 
-    const List<String> yLabels = [
-      '60k',
-      '50k',
-      '40k',
-      '30k',
-      '20k',
-      '10k',
-      '0',
-    ];
+    final yLabels = List.generate(
+      7,
+      (i) => _formatValue(maxValue * (6 - i) / 6),
+    );
 
     for (int i = 0; i < yLabels.length; i++) {
       final double y = topPadding + (chartHeight / 6) * i;
@@ -115,7 +110,7 @@ class BarChartPainter extends CustomPainter {
     for (int i = 0; i < count; i++) {
       final double value = values[i];
 
-      final double barHeight = (value / maxValue) * chartHeight * 0.82;
+      final double barHeight = (value / maxValue) * chartHeight;
 
       final double x =
           leftPadding + (i * slotWidth) + (slotWidth - barWidth) / 2;
@@ -185,7 +180,7 @@ class BarChartPainter extends CustomPainter {
       return '${valueInThousands.toStringAsFixed(1)}k';
     }
 
-    return value.toInt().toString();
+    return value.toStringAsFixed(value == value.roundToDouble() ? 0 : 2);
   }
 
   @override
