@@ -1,4 +1,5 @@
 # Miscellaneous
+/otp.local.json
 *.class
 *.log
 *.pyc

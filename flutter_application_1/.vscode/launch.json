@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "StockWise (local SQLite and email OTP)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=${workspaceFolder}/otp.local.json"]
+    }
+  ]
+}
