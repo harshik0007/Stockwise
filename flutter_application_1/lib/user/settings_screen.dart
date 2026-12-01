@@ -1,11 +1,13 @@
+import '../authentication/account_action.dart';
+import '../data/repositories/user_repository.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/screen/login_screen.dart';
+import 'package:flutter_application_1/authentication/login_screen.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
-import 'profile_screen.dart';
-import 'change_password_screen.dart';
-import 'about_app_screen.dart';
+import 'package:flutter_application_1/user/profile_screen.dart';
+import 'package:flutter_application_1/user/change_password_screen.dart';
+import 'package:flutter_application_1/general/about_app_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -14,8 +16,9 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool notificationEnabled = true;
+class _SettingsScreenState extends State<SettingsScreen>
+    with AccountAction<SettingsScreen> {
+  bool get notificationEnabled => UserRepository.current!.notifications;
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(
@@ -36,14 +39,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // Logout button
             TextButton(
               onPressed: () {
-                // Close the dialog
                 Navigator.pop(dialogContext);
-
-                // Navigate to Login screen
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  (route) => false,
-                );
+                perform(() async {
+                  await UserRepository.logout();
+                  if (!context.mounted) return;
+                  message('Logged out.');
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    (_) => false,
+                  );
+                });
               },
               child: const Text('Logout', style: TextStyle(color: Colors.red)),
             ),
@@ -55,6 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (UserRepository.current == null) return const SizedBox.shrink();
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -65,7 +71,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         elevation: 0,
 
         // leading: const Icon(Icons.arrow_back, size: 32),
-
         title: Text(
           AppStrings.settings,
           style: TextStyle(
@@ -161,7 +166,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
 
           // BOTTOM NAVIGATION
-          
         ],
       ),
     );
@@ -224,11 +228,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: notificationEnabled,
             activeColor: Colors.white,
             activeTrackColor: Colors.blue,
-            onChanged: (value) {
-              setState(() {
-                notificationEnabled = value;
-              });
-            },
+            onChanged: working
+                ? null
+                : (value) => perform(() async {
+                    await UserRepository.updateProfile({
+                      'notifications_enabled': value ? 1 : 0,
+                    });
+                    if (mounted) message('Notification preference saved.');
+                  }),
           ),
 
           const SizedBox(width: 8),
@@ -240,6 +247,4 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildDivider() {
     return Divider(height: 1, thickness: 1, color: Colors.grey.shade300);
   }
-
-  
 }

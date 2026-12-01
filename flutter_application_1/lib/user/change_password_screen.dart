@@ -1,3 +1,5 @@
+import '../authentication/account_action.dart';
+import '../data/repositories/user_repository.dart';
 import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
@@ -10,7 +12,21 @@ class ChangePasswordScreen extends StatefulWidget {
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+class _ChangePasswordScreenState extends State<ChangePasswordScreen>
+    with AccountAction<ChangePasswordScreen> {
+  final email = TextEditingController(text: UserRepository.current!.email);
+  final old = TextEditingController();
+  final replacement = TextEditingController();
+  final confirmation = TextEditingController();
+  @override
+  void dispose() {
+    email.dispose();
+    old.dispose();
+    replacement.dispose();
+    confirmation.dispose();
+    super.dispose();
+  }
+
   bool oldPasswordVisible = false;
   bool newPasswordVisible = false;
   bool confirmPasswordVisible = false;
@@ -70,6 +86,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
                   _buildPasswordField(
                     hintText: '***********',
+                    controller: old,
                     visible: oldPasswordVisible,
                     onVisibilityChanged: () {
                       setState(() {
@@ -87,6 +104,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
                   _buildPasswordField(
                     hintText: '***********',
+                    controller: replacement,
                     visible: newPasswordVisible,
                     onVisibilityChanged: () {
                       setState(() {
@@ -104,6 +122,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
                   _buildPasswordField(
                     hintText: '***********',
+                    controller: confirmation,
                     visible: confirmPasswordVisible,
                     onVisibilityChanged: () {
                       setState(() {
@@ -119,10 +138,22 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: () {
-                        // Backend/password update
-                        // will be added in PSEE.
-                      },
+                      onPressed: working
+                          ? null
+                          : () => perform(() async {
+                              if (replacement.text != confirmation.text) {
+                                message('Passwords must match.');
+                                return;
+                              }
+                              await UserRepository.changePassword(
+                                email.text,
+                                old.text,
+                                replacement.text,
+                              );
+                              if (!mounted) return;
+                              message('Password changed.');
+                              Navigator.pop(context);
+                            }),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryColor,
                         foregroundColor: Colors.white,
@@ -147,7 +178,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           ),
 
           // BOTTOM NAVIGATION
-          
         ],
       ),
     );
@@ -171,6 +201,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return SizedBox(
       height: 35,
       child: TextField(
+        controller: email,
         keyboardType: keyboardType,
         decoration: InputDecoration(
           hintText: hintText,
@@ -194,12 +225,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   Widget _buildPasswordField({
     required String hintText,
+    required TextEditingController controller,
     required bool visible,
     required VoidCallback onVisibilityChanged,
   }) {
     return SizedBox(
       height: 35,
       child: TextField(
+        controller: controller,
         obscureText: !visible,
         decoration: InputDecoration(
           hintText: hintText,
