@@ -1,13 +1,16 @@
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
+import 'low_stock_screen.dart';
 
 class TotalStockScreen extends StatelessWidget {
   const TotalStockScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -22,7 +25,6 @@ class TotalStockScreen extends StatelessWidget {
         //     Navigator.pop(context);
         //   },
         // ),
-
         title: Text(
           AppStrings.totalStock,
           style: TextStyle(
@@ -52,21 +54,32 @@ class TotalStockScreen extends StatelessWidget {
                         ),
                       ),
 
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.warningBackground,
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: Text(
-                          AppStrings.lowStockList,
-                          style: TextStyle(
-                            fontSize: AppSizes.extraSmall,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.warningColor,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(7),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LowStockScreen(),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.warningBackground,
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            AppStrings.lowStockList,
+                            style: TextStyle(
+                              fontSize: AppSizes.extraSmall,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.warningColor,
+                            ),
                           ),
                         ),
                       ),
@@ -108,7 +121,7 @@ class TotalStockScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '2586',
+                              data.stock.toString(),
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
@@ -125,7 +138,11 @@ class TotalStockScreen extends StatelessWidget {
                             ),
 
                             Text(
-                              AppStrings.allItemsAvailable,
+                              data.products.isEmpty
+                                  ? 'No products yet'
+                                  : data.low.isEmpty
+                                  ? AppStrings.allItemsAvailable
+                                  : '${data.low.length} need restocking',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: AppColors.greyColor,
@@ -144,7 +161,10 @@ class TotalStockScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildStatusCard(
-                          value: '1859',
+                          value: data.products
+                              .where((p) => !p.low)
+                              .length
+                              .toString(),
                           label: AppStrings.inStock,
                           icon: Icons.inventory_2,
                           color: AppColors.successColor,
@@ -156,7 +176,10 @@ class TotalStockScreen extends StatelessWidget {
 
                       Expanded(
                         child: _buildStatusCard(
-                          value: '512',
+                          value: data.low
+                              .where((p) => p.stock > 0)
+                              .length
+                              .toString(),
                           label: AppStrings.lowStock,
                           icon: Icons.warning,
                           color: AppColors.warningColor,
@@ -168,7 +191,10 @@ class TotalStockScreen extends StatelessWidget {
 
                       Expanded(
                         child: _buildStatusCard(
-                          value: '2',
+                          value: data.products
+                              .where((p) => p.stock == 0)
+                              .length
+                              .toString(),
                           label: AppStrings.outOfStock,
                           icon: Icons.info_outline,
                           color: AppColors.errorColor,
@@ -191,33 +217,20 @@ class TotalStockScreen extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
-                      Text(
-                        AppStrings.viewAll,
-                        style: TextStyle(
-                          fontSize: AppSizes.extraSmall,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryColor,
-                        ),
-                      ),
                     ],
                   ),
 
                   const SizedBox(height: 8),
 
-                  // BANGLES
-                  _buildCategoryRow(AppStrings.bangles, '895'),
-
-                  const SizedBox(height: 8),
-
-                  // EARRINGS
-                  _buildCategoryRow(AppStrings.earrings, '403'),
+                  for (final row in data.categories.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _buildCategoryRow(row.key, row.value.toString()),
+                    ),
                 ],
               ),
             ),
           ),
-
-          
         ],
       ),
     );
@@ -308,5 +321,4 @@ class TotalStockScreen extends StatelessWidget {
       ),
     );
   }
-
 }

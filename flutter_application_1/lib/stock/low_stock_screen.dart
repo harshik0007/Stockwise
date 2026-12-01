@@ -1,13 +1,16 @@
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
+import 'update_stock_screen.dart';
 
 class LowStockScreen extends StatelessWidget {
   const LowStockScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -82,32 +85,38 @@ class LowStockScreen extends StatelessWidget {
 
                   const SizedBox(height: 32),
 
-                  // PRODUCT 1
-                  _buildStockItem(
-                    productName: AppStrings.jhumkha,
-                    stock: '1',
-                    minimum: '5',
-                  ),
-
-                  // PRODUCT 2
-                  _buildStockItem(
-                    productName: AppStrings.bengals,
-                    stock: '8',
-                    minimum: '10',
-                  ),
+                  if (data.low.isEmpty)
+                    const Text('No products need restocking.'),
+                  for (final p in data.low)
+                    InkWell(
+                      onTap: () => _openUpdateStock(context, p.id),
+                      child: _buildStockItem(
+                        productCode: p.code,
+                        productName: p.name,
+                        stock: p.stock.toString(),
+                        minimum: p.minimum.toString(),
+                      ),
+                    ),
                 ],
               ),
             ),
           ),
 
           // BOTTOM NAVIGATION
-          
         ],
       ),
     );
   }
 
+  void _openUpdateStock(BuildContext context, int id) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => UpdateStockScreen(productId: id)),
+    );
+  }
+
   Widget _buildStockItem({
+    required String productCode,
     required String productName,
     required String stock,
     required String minimum,
@@ -147,7 +156,7 @@ class LowStockScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  productName,
+                  '$productCode  $productName',
                   style: TextStyle(
                     fontSize: AppSizes.extraSmall,
                     fontWeight: FontWeight.bold,
@@ -180,6 +189,4 @@ class LowStockScreen extends StatelessWidget {
       ),
     );
   }
-
-  
 }

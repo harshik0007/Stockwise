@@ -1,21 +1,37 @@
+import '../authentication/account_action.dart';
+import '../data/repositories/user_repository.dart';
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
 
 class UpdateStockScreen extends StatefulWidget {
-  const UpdateStockScreen({super.key});
+  const UpdateStockScreen({super.key, this.productId});
+  final int? productId;
 
   @override
   State<UpdateStockScreen> createState() => _UpdateStockScreenState();
 }
 
-class _UpdateStockScreenState extends State<UpdateStockScreen> {
-  String? selectedProduct;
+class _UpdateStockScreenState extends State<UpdateStockScreen>
+    with AccountAction<UpdateStockScreen> {
+  late int? selectedProduct = widget.productId;
+  final quantityController = TextEditingController(),
+      noteController = TextEditingController();
+  @override
+  void dispose() {
+    quantityController.dispose();
+    noteController.dispose();
+    super.dispose();
+  }
+
   bool addStock = true;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
+    final p = data.product(selectedProduct);
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -48,18 +64,26 @@ class _UpdateStockScreenState extends State<UpdateStockScreen> {
 
             const SizedBox(height: 6),
 
-            DropdownButtonFormField<String>(
-              value: selectedProduct,
+            DropdownButtonFormField<int>(
+              isExpanded: true,
+              value: p?.id,
               decoration: InputDecoration(
                 hintText: AppStrings.selectProduct,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Product 1', child: Text('Product 1')),
-                DropdownMenuItem(value: 'Product 2', child: Text('Product 2')),
-              ],
+              items: data.products
+                  .map(
+                    (p) => DropdownMenuItem<int>(
+                      value: p.id,
+                      child: Text(
+                        '${p.name} (${p.code})',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
               onChanged: (value) {
                 setState(() {
                   selectedProduct = value;
@@ -90,7 +114,29 @@ class _UpdateStockScreenState extends State<UpdateStockScreen> {
                         ),
                       ),
                       Text(
-                        '20',
+                        p?.stock.toString() ?? '-',
+                        style: TextStyle(
+                          fontSize: AppSizes.body,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        AppStrings.productCode,
+                        style: TextStyle(
+                          fontSize: AppSizes.small,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        p?.code ?? '-',
                         style: TextStyle(
                           fontSize: AppSizes.body,
                           fontWeight: FontWeight.bold,
@@ -112,7 +158,7 @@ class _UpdateStockScreenState extends State<UpdateStockScreen> {
                         ),
                       ),
                       Text(
-                        '5',
+                        p?.minimum.toString() ?? '-',
                         style: TextStyle(
                           fontSize: AppSizes.body,
                           fontWeight: FontWeight.bold,
@@ -171,6 +217,7 @@ class _UpdateStockScreenState extends State<UpdateStockScreen> {
             const SizedBox(height: 6),
 
             TextField(
+              controller: quantityController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 hintText: AppStrings.enterQuantity,
@@ -194,6 +241,7 @@ class _UpdateStockScreenState extends State<UpdateStockScreen> {
             const SizedBox(height: 6),
 
             TextField(
+              controller: noteController,
               maxLines: 1,
               decoration: InputDecoration(
                 hintText: AppStrings.enterNote,
@@ -210,9 +258,28 @@ class _UpdateStockScreenState extends State<UpdateStockScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: () {
-                  // Update stock logic will come later
-                },
+                onPressed: working
+                    ? null
+                    : () => perform(() async {
+                        if (p == null) {
+                          message('Select a product first.');
+                          return;
+                        }
+                        final quantity = parseUnits(quantityController.text);
+                        final remaining = await InventoryRepository.changeStock(
+                          p.id,
+                          addStock ? quantity : -quantity,
+                          noteController.text,
+                        );
+                        if (!mounted) return;
+                        final warn =
+                            UserRepository.current!.notifications &&
+                            remaining <= p.minimum;
+                        message(
+                          'Stock updated. ${warn ? "Low stock: " : ""}$remaining units left.',
+                        );
+                        Navigator.pop(context);
+                      }),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryColor,
                   foregroundColor: Colors.white,
