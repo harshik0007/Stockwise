@@ -1,8 +1,11 @@
+import '../data/repositories/user_repository.dart';
+import 'account_action.dart';
+import 'new_password_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/resources/app_colors.dart';
 import 'package:flutter_application_1/resources/app_strings.dart';
 import 'package:flutter_application_1/resources/app_text_size.dart';
-import 'package:flutter_application_1/screen/login_screen.dart';
+import 'package:flutter_application_1/authentication/enter_otp.dart';
 
 class ForgetPasswordScreen extends StatefulWidget {
   const ForgetPasswordScreen({super.key});
@@ -11,19 +14,25 @@ class ForgetPasswordScreen extends StatefulWidget {
   State<ForgetPasswordScreen> createState() => _ForgetPasswordScreenState();
 }
 
-class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
+class _ForgetPasswordScreenState extends State<ForgetPasswordScreen>
+    with AccountAction<ForgetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final TextEditingController emailController = TextEditingController();
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 10),
-
 
         child: Form(
           key: _formKey,
@@ -32,14 +41,13 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
 
             children: [
-
               const SizedBox(height: 80),
 
               // Back Arrow
               // IconButton(
               //   onPressed: () {
               //     Navigator.pop(context);
-              //   }, 
+              //   },
 
               //   icon: const Icon(
               //     Icons.arrow_back,
@@ -50,7 +58,6 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
               //   padding: EdgeInsets.zero,
               //   alignment: Alignment.centerLeft,
               // ),
-
               const SizedBox(height: 50),
 
               const Text(
@@ -61,12 +68,12 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 ),
               ),
 
-              const SizedBox(height: 5,),
+              const SizedBox(height: 5),
 
               const Text(
                 AppStrings.next_line_of_fp,
                 style: TextStyle(
-                  fontSize: AppSizes.small, 
+                  fontSize: AppSizes.small,
                   // fontWeight: FontWeight.bold
                 ),
               ),
@@ -76,8 +83,8 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
               const Text(
                 AppStrings.only_email,
                 style: TextStyle(
-                  fontSize: AppSizes.extraSmall, 
-                  fontWeight: FontWeight.bold
+                  fontSize: AppSizes.extraSmall,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
 
@@ -112,7 +119,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 },
               ),
 
-              const SizedBox(height: 35,),
+              const SizedBox(height: 35),
 
               // send otp button
               SizedBox(
@@ -120,15 +127,25 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 height: 48,
 
                 child: ElevatedButton(
-                  onPressed: () {
-                    print("LOGIN BUTTON CLICKED");
-
-                    if (_formKey.currentState!.validate()) {
-                      print("VALIDATION PASSED");
-                    } else {
-                      print("VALIDATION FAILED");
-                    }
-                  },
+                  onPressed: working
+                      ? null
+                      : () => perform(() async {
+                          if (!_formKey.currentState!.validate()) return;
+                          final email = emailController.text
+                              .trim()
+                              .toLowerCase();
+                          await UserRepository.requireLocalEmail(email);
+                          if (!mounted ||
+                              !await verifyMailbox(context, email) ||
+                              !mounted)
+                            return;
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => NewPasswordScreen(email: email),
+                            ),
+                          );
+                        }),
 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryColor,
@@ -149,7 +166,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 ),
               ),
 
-              const SizedBox(height: 25,),
+              const SizedBox(height: 25),
 
               // Back to login
               Align(
@@ -157,11 +174,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
 
                 child: TextButton(
                   onPressed: () {
-                    // back to login
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => LoginScreen())
-                    );
+                    Navigator.pop(context);
                   },
 
                   child: const Text(
