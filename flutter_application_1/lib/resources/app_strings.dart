@@ -14,6 +14,10 @@ class AppStrings {
 
   static const String forgotPassword = 'Forgot Password?';
   static const String login = 'Login';
+  static const String continueToDashboardDemo =
+      'Continue to Dashboard (Demo)';
+  static const String demoContinueToLogin = 'Continue to Login (Demo)';
+  static const String alreadyHaveAccount = 'Already have an account?';
 
   static const String noAccount = "Don't have an account?";
   static const String signUp = 'Sign up';
@@ -36,6 +40,11 @@ class AppStrings {
   static const String registerfor__ = 'Register for your account';
   static const String shopname = 'Shop Name';
   static const String phoneNo = 'Phone no.';
+  static const String fullName = 'Full Name';
+  static const String profileImage = 'Profile Image';
+  static const String location = 'Location';
+  static const String uploadProfileImage = 'Upload Profile Image';
+  static const String removeImage = 'Remove Image';
 
   //update part
   static const String updateStock = 'Update Stock';
@@ -124,6 +133,11 @@ class AppStrings {
   static const String profile = 'Profile';
   static const String ownerName = 'Owner Name';
   static const String role = 'Role';
+  static const String ownerFullName = 'Rohit Sharma';
+  static const String ownerUsername = 'rohit';
+  static const String ownerShopName = 'XYZ Shop';
+  static const String ownerLocation = 'Mumbai, India';
+  static const String ownerRole = 'Shop Owner';
 
   static const String shopName = 'Shop Name';
   static const String example = 'example';
@@ -271,6 +285,10 @@ class AppStrings {
   static const String uploadImage = 'Upload Image';
 
   static const String description = 'Description(Optional)';
+  static const String productCode = 'Product Code';
+  static const String productImage = 'Product Image';
+  static const String createdAt = 'Created At';
+  static const String updatedAt = 'Updated At';
 
   static const String saveProduct = 'Save Product';
 
