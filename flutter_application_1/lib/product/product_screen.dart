@@ -1,8 +1,9 @@
+import '../widgets/inventory_view.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/screen/add_product.dart';
-import 'package:flutter_application_1/screen/dashboard_screen.dart';
-import 'package:flutter_application_1/screen/price_range.dart';
-import 'package:flutter_application_1/screen/product_details1.dart';
+import 'package:flutter_application_1/product/add_product.dart';
+import 'package:flutter_application_1/product/price_range.dart';
+import 'package:flutter_application_1/product/product_details1.dart';
+import '../resources/app_strings.dart';
 
 import '../resources/app_colors.dart';
 import '../resources/app_text_size.dart';
@@ -25,29 +26,8 @@ class _ProductScreenState extends State<ProductScreen> {
   // PRODUCT DATA
   // ==========================================================
 
-  final List<Map<String, dynamic>> products = [
-  {
-    'name': 'Bangles',
-    'category': 'Bangles',
-    'purchasePrice': '₹80',
-    'price': '149',
-    'stock': '1000',
-    'minimumStock': '100',
-    'description': 'Golden bangles',
-    'image': 'assets/images/img1.jpg',
-  },
-
-  {
-    'name': 'Jhumkha',
-    'category': 'Jhumkha',
-    'purchasePrice': '₹109',
-    'price': '149',
-    'stock': '500',
-    'minimumStock': '100',
-    'description': 'Golden Jhumkha',
-    'image': 'assets/images/img2.jpg',
-  },
-];
+  int sortOrder = 0;
+  int range = 0;
 
   String searchText = '';
 
@@ -62,13 +42,24 @@ class _ProductScreenState extends State<ProductScreen> {
   // ==========================================================
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+  Widget _content(BuildContext context, Inventory data) {
     // Filter products according to search
-    final filteredProducts = products.where((product) {
-      final productName = product['name'].toString().toLowerCase();
-
-      return productName.contains(searchText.toLowerCase());
-    }).toList();
+    final filteredProducts = data.products
+        .where(
+          (p) =>
+              p.name.toLowerCase().contains(searchText.toLowerCase()) &&
+              PriceRangePage.includes(range, p.price),
+        )
+        .toList();
+    if (sortOrder == 1)
+      filteredProducts.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
+    if (sortOrder == 2)
+      filteredProducts.sort((a, b) => a.price.compareTo(b.price));
+    if (sortOrder == 3)
+      filteredProducts.sort((a, b) => b.price.compareTo(a.price));
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -93,7 +84,6 @@ class _ProductScreenState extends State<ProductScreen> {
         //         );
         //       },
         // ),
-
         title: Text(
           'Products',
 
@@ -108,13 +98,11 @@ class _ProductScreenState extends State<ProductScreen> {
             icon: const Icon(Icons.add, size: 25),
 
             onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const AddProductPage(),
-                  ),
-                );
-              },
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddProductPage()),
+              );
+            },
           ),
         ],
       ),
@@ -178,7 +166,7 @@ class _ProductScreenState extends State<ProductScreen> {
                       ),
 
                       child: const Text(
-                        'Prize Range',
+                        'Price Range',
 
                         style: TextStyle(
                           fontSize: 12,
@@ -284,217 +272,126 @@ class _ProductScreenState extends State<ProductScreen> {
       ),
     );
   }
-// ==========================================================
-// PRODUCT CARD
-// ==========================================================
+  // ==========================================================
+  // PRODUCT CARD
+  // ==========================================================
 
-Widget _buildProductCard(
-    Map<String, dynamic> product) {
+  Widget _buildProductCard(Product product) {
+    return InkWell(
+      // ======================================================
+      // CLICK PRODUCT CARD
+      // ======================================================
+      onTap: () {
+        Navigator.push(
+          context,
 
-  return InkWell(
-
-    // ======================================================
-    // CLICK PRODUCT CARD
-    // ======================================================
-
-    onTap: () {
-
-      Navigator.push(
-        context,
-
-        MaterialPageRoute(
-          builder: (context) =>
-              ProductDetailsPage(
-
-            productName:
-                product['name'].toString(),
-
-            category:
-                product['category'].toString(),
-
-            purchasePrice:
-                product['purchasePrice'].toString(),
-
-            sellingPrice:
-                product['price'].toString(),
-
-            stock:
-                product['stock'].toString(),
-
-            minimumStock:
-                product['minimumStock'].toString(),
-
-            description:
-                product['description'].toString(),
-
-            image:
-                product['image'].toString(),
+          MaterialPageRoute(
+            builder: (context) => ProductDetailsPage(productId: product.id),
           ),
+        );
+      },
+
+      borderRadius: BorderRadius.circular(8),
+
+      // ======================================================
+      // PRODUCT CARD CONTAINER
+      // ======================================================
+      child: Container(
+        height: 82,
+
+        margin: const EdgeInsets.only(bottom: 10),
+
+        padding: const EdgeInsets.all(5),
+
+        decoration: BoxDecoration(
+          color: Colors.white,
+
+          borderRadius: BorderRadius.circular(8),
+
+          border: Border.all(color: Colors.grey.shade300),
         ),
-      );
-    },
 
-    borderRadius:
-        BorderRadius.circular(8),
+        child: Row(
+          children: [
+            // ==================================================
+            // PRODUCT IMAGE
+            // ==================================================
+            ClipRRect(
+              borderRadius: BorderRadius.circular(7),
 
-    // ======================================================
-    // PRODUCT CARD CONTAINER
-    // ======================================================
+              child: ProductPhoto(product, width: 56, height: 64),
+            ),
 
-    child: Container(
+            const SizedBox(width: 10),
 
-      height: 74,
+            // ==================================================
+            // PRODUCT INFORMATION
+            // ==================================================
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
 
-      margin:
-          const EdgeInsets.only(
-        bottom: 10,
-      ),
+                crossAxisAlignment: CrossAxisAlignment.start,
 
-      padding:
-          const EdgeInsets.all(5),
+                children: [
+                  Text(
+                    '${AppStrings.productCode}: ${product.code}',
 
-      decoration:
-          BoxDecoration(
+                    style: const TextStyle(fontSize: 8, color: Colors.grey),
+                  ),
 
-        color: Colors.white,
+                  const SizedBox(height: 3),
 
-        borderRadius:
-            BorderRadius.circular(8),
+                  Text(
+                    'Product Name :- '
+                    '${product.name}',
 
-        border: Border.all(
-          color:
-              Colors.grey.shade300,
+                    style: const TextStyle(
+                      fontSize: 8,
+
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 3),
+
+                  Text(
+                    '${AppStrings.category}: ${product.category}',
+                    style: const TextStyle(fontSize: 8),
+                  ),
+
+                  const SizedBox(height: 3),
+
+                  Text(
+                    'Stock :- '
+                    '${product.stock}',
+
+                    style: const TextStyle(
+                      fontSize: 8,
+
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 5),
+
+                  Text(
+                    'Unit price: ${money(product.price)}',
+
+                    style: const TextStyle(
+                      fontSize: 8,
+
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-
-      child: Row(
-        children: [
-
-          // ==================================================
-          // PRODUCT IMAGE
-          // ==================================================
-
-          ClipRRect(
-
-            borderRadius:
-                BorderRadius.circular(7),
-
-            child: Image.asset(
-
-              product['image'].toString(),
-
-              width: 56,
-
-              height: 64,
-
-              fit: BoxFit.cover,
-
-              errorBuilder:
-                  (context, error, stackTrace) {
-
-                return Container(
-
-                  width: 56,
-
-                  height: 64,
-
-                  color:
-                      Colors.grey.shade200,
-
-                  child: const Icon(
-
-                    Icons.image_outlined,
-
-                    color:
-                        Colors.grey,
-
-                    size: 30,
-                  ),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(
-            width: 10,
-          ),
-
-          // ==================================================
-          // PRODUCT INFORMATION
-          // ==================================================
-
-          Expanded(
-
-            child: Column(
-
-              mainAxisAlignment:
-                  MainAxisAlignment.center,
-
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-
-              children: [
-
-                Text(
-
-                  'Product Name :- '
-                  '${product['name']}',
-
-                  style:
-                      const TextStyle(
-
-                    fontSize: 8,
-
-                    fontWeight:
-                        FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 5,
-                ),
-
-                Text(
-
-                  'Stock :- '
-                  '${product['stock']}',
-
-                  style:
-                      const TextStyle(
-
-                    fontSize: 8,
-
-                    fontWeight:
-                        FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 5,
-                ),
-
-                Text(
-
-                  'One piece price:- ₹'
-                  '${product['price']}',
-
-                  style:
-                      const TextStyle(
-
-                    fontSize: 8,
-
-                    fontWeight:
-                        FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
+    );
+  }
 
   // ==========================================================
   // SORT OPTIONS
@@ -525,7 +422,7 @@ Widget _buildProductCard(
 
                 onTap: () {
                   setState(() {
-                    products.sort((a, b) => a['name'].compareTo(b['name']));
+                    sortOrder = 1;
                   });
 
                   Navigator.pop(context);
@@ -537,7 +434,7 @@ Widget _buildProductCard(
 
                 onTap: () {
                   setState(() {
-                    products.sort((a, b) => a['price'].compareTo(b['price']));
+                    sortOrder = 2;
                   });
 
                   Navigator.pop(context);
@@ -549,7 +446,7 @@ Widget _buildProductCard(
 
                 onTap: () {
                   setState(() {
-                    products.sort((a, b) => b['price'].compareTo(a['price']));
+                    sortOrder = 3;
                   });
 
                   Navigator.pop(context);
@@ -566,12 +463,11 @@ Widget _buildProductCard(
   // PRICE RANGE
   // ==========================================================
 
-  void _showPriceRange() {
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const PriceRangePage(),
-    ),
-  );
-}
+  Future<void> _showPriceRange() async {
+    final value = await Navigator.push<int>(
+      context,
+      MaterialPageRoute(builder: (_) => PriceRangePage(initial: range)),
+    );
+    if (mounted && value != null) setState(() => range = value);
+  }
 }
