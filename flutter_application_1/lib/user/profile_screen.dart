@@ -1,15 +1,31 @@
+import '../authentication/account_action.dart';
+import '../data/repositories/user_repository.dart';
+import '../authentication/login_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/screen/edit_profile_screen.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:flutter_application_1/user/edit_profile_screen.dart';
 
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen>
+    with AccountAction<ProfileScreen> {
+  XFile? get profileImage {
+    final bytes = UserRepository.current?.image;
+    return bytes == null ? null : XFile.fromData(bytes, name: 'Profile photo');
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (UserRepository.current == null) return const SizedBox.shrink();
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
 
@@ -57,37 +73,50 @@ class ProfileScreen extends StatelessWidget {
 
                 backgroundColor: const Color(0xFFA8D0FF),
 
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: profileImage == null
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Head
+                          Container(
+                            width: 40,
+                            height: 40,
 
-                  children: [
-                    // Head
-                    Container(
-                      width: 40,
-                      height: 40,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF0874E8),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
 
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF0874E8),
-                        shape: BoxShape.circle,
+                          // Body
+                          Container(
+                            width: 70,
+                            height: 40,
+
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF0874E8),
+
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(40),
+                                topRight: Radius.circular(40),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : FutureBuilder(
+                        future: profileImage!.readAsBytes(),
+                        builder: (context, snapshot) => snapshot.hasData
+                            ? ClipOval(
+                                child: Image.memory(
+                                  snapshot.data!,
+                                  width: 114,
+                                  height: 114,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : const Icon(Icons.person, color: Colors.white),
                       ),
-                    ),
-
-                    // Body
-                    Container(
-                      width: 70,
-                      height: 40,
-
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF0874E8),
-
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(40),
-                          topRight: Radius.circular(40),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ),
 
               const SizedBox(height: 20),
@@ -95,8 +124,8 @@ class ProfileScreen extends StatelessWidget {
               // =================================================
               // OWNER NAME
               // =================================================
-              const Text(
-                AppStrings.ownerName,
+              Text(
+                UserRepository.current!.fullName,
 
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
@@ -107,7 +136,7 @@ class ProfileScreen extends StatelessWidget {
               // ROLE
               // =================================================
               const Text(
-                AppStrings.role,
+                AppStrings.ownerRole,
 
                 style: TextStyle(fontSize: 14, color: Colors.black87),
               ),
@@ -130,11 +159,18 @@ class ProfileScreen extends StatelessWidget {
 
                 child: Column(
                   children: [
-                    // SHOP NAME
                     _buildProfileRow(
-                      icon: Icons.home_outlined,
-                      title: AppStrings.shopName,
-                      value: AppStrings.example,
+                      icon: Icons.person_outline,
+                      title: AppStrings.fullName,
+                      value: UserRepository.current!.fullName,
+                    ),
+
+                    Divider(height: 1, color: Colors.grey.shade400),
+
+                    _buildProfileRow(
+                      icon: Icons.badge_outlined,
+                      title: AppStrings.username,
+                      value: UserRepository.current!.username,
                     ),
 
                     Divider(height: 1, color: Colors.grey.shade400),
@@ -143,7 +179,7 @@ class ProfileScreen extends StatelessWidget {
                     _buildProfileRow(
                       icon: Icons.email_outlined,
                       title: AppStrings.email,
-                      value: AppStrings.ownerEmail,
+                      value: UserRepository.current!.email,
                     ),
 
                     Divider(height: 1, color: Colors.grey.shade400),
@@ -152,7 +188,23 @@ class ProfileScreen extends StatelessWidget {
                     _buildProfileRow(
                       icon: Icons.phone_outlined,
                       title: AppStrings.phone,
-                      value: AppStrings.ownerPhone,
+                      value: UserRepository.current!.phone,
+                    ),
+
+                    Divider(height: 1, color: Colors.grey.shade400),
+
+                    _buildProfileRow(
+                      icon: Icons.home_outlined,
+                      title: AppStrings.shopName,
+                      value: UserRepository.current!.shopName,
+                    ),
+
+                    Divider(height: 1, color: Colors.grey.shade400),
+
+                    _buildProfileRow(
+                      icon: Icons.location_on_outlined,
+                      title: AppStrings.location,
+                      value: UserRepository.current!.location,
                     ),
                   ],
                 ),
@@ -168,15 +220,7 @@ class ProfileScreen extends StatelessWidget {
                 height: 40,
 
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-
-                      MaterialPageRoute(
-                        builder: (context) => const EditProfileScreen(),
-                      ),
-                    );
-                  },
+                  onPressed: _openEditProfile,
 
                   icon: const SizedBox.shrink(),
 
@@ -234,6 +278,19 @@ class ProfileScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _openEditProfile() async {
+    final result = await Navigator.push<Map<String, XFile?>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            EditProfileScreen(initialProfileImage: profileImage),
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() {});
+    }
   }
 
   // ==========================================================
@@ -313,8 +370,15 @@ class ProfileScreen extends StatelessWidget {
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
-
-                // Logout logic will be added later.
+                perform(() async {
+                  await UserRepository.logout();
+                  if (!context.mounted) return;
+                  message('Logged out.');
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    (_) => false,
+                  );
+                });
               },
 
               child: const Text(
