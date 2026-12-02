@@ -85,6 +85,7 @@ class LowStockScreen extends StatelessWidget {
 
                   const SizedBox(height: 32),
 
+<<<<<<< HEAD
                   if (data.low.isEmpty)
                     const Text('No products need restocking.'),
                   for (final p in data.low)
@@ -97,6 +98,29 @@ class LowStockScreen extends StatelessWidget {
                         minimum: p.minimum.toString(),
                       ),
                     ),
+=======
+                  // PRODUCT 1
+                  InkWell(
+                    onTap: () => _openUpdateStock(context),
+                    child: _buildStockItem(
+                      productCode: 'PRD-0002',
+                      productName: AppStrings.jhumkha,
+                      stock: '1',
+                      minimum: '5',
+                    ),
+                  ),
+
+                  // PRODUCT 2
+                  InkWell(
+                    onTap: () => _openUpdateStock(context),
+                    child: _buildStockItem(
+                      productCode: 'PRD-0001',
+                      productName: AppStrings.bengals,
+                      stock: '8',
+                      minimum: '10',
+                    ),
+                  ),
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                 ],
               ),
             ),
@@ -108,10 +132,17 @@ class LowStockScreen extends StatelessWidget {
     );
   }
 
+<<<<<<< HEAD
   void _openUpdateStock(BuildContext context, int id) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => UpdateStockScreen(productId: id)),
+=======
+  void _openUpdateStock(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const UpdateStockScreen()),
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
     );
   }
 

@@ -94,12 +94,17 @@ class AboutAppScreen extends StatelessWidget {
           ),
 
           // BOTTOM NAVIGATION
+<<<<<<< HEAD
           _buildBottomNavigation(context),
+=======
+          // _buildBottomNavigation(context),
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
         ],
       ),
     );
   }
 
+<<<<<<< HEAD
   Widget _buildBottomNavigation(BuildContext context) {
     return Container(
       height: 66,
@@ -194,4 +199,100 @@ class AboutAppScreen extends StatelessWidget {
       ),
     );
   }
+=======
+  // Widget _buildBottomNavigation(BuildContext context) {
+  //   return Container(
+  //     height: 66,
+  //     decoration: BoxDecoration(
+  //       color: Colors.white,
+  //       border: Border(top: BorderSide(color: Colors.grey.shade300)),
+  //     ),
+  //     child: Row(
+  //       mainAxisAlignment: MainAxisAlignment.spaceAround,
+  //       children: [
+  //         _buildNavItem(
+  //           context: context,
+  //           icon: Icons.home_outlined,
+  //           label: AppStrings.dashboard,
+  //           selected: false,
+  //           index: 0,
+  //         ),
+
+  //         _buildNavItem(
+  //           context: context,
+  //           icon: Icons.inventory_2_outlined,
+  //           label: AppStrings.product,
+  //           selected: false,
+  //           index: 1,
+  //         ),
+
+  //         _buildNavItem(
+  //           context: context,
+  //           icon: Icons.inventory_2,
+  //           label: AppStrings.stock,
+  //           selected: true,
+  //           index: 2,
+  //         ),
+
+  //         _buildNavItem(
+  //           context: context,
+  //           icon: Icons.shopping_cart_outlined,
+  //           label: AppStrings.sales,
+  //           selected: false,
+  //           index: 3,
+  //         ),
+
+  //         _buildNavItem(
+  //           context: context,
+  //           icon: Icons.person_outline,
+  //           label: AppStrings.settings,
+  //           selected: false,
+  //           index: 4,
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+  // Widget _buildNavItem({
+  //   required BuildContext context,
+  //   required IconData icon,
+  //   required String label,
+  //   required bool selected,
+  //   required int index,
+  // }) {
+  //   return MouseRegion(
+  //     cursor: SystemMouseCursors.click,
+  //     child: GestureDetector(
+  //       onTap: () {
+  //         Navigator.pushAndRemoveUntil(
+  //           context,
+  //           MaterialPageRoute(builder: (_) => MainScreen(initialIndex: index)),
+  //           (route) => false,
+  //         );
+  //       },
+  //       child: Column(
+  //         mainAxisAlignment: MainAxisAlignment.center,
+  //         children: [
+  //           Icon(
+  //             icon,
+  //             size: 25,
+  //             color: selected ? AppColors.primaryColor : Colors.grey,
+  //           ),
+
+  //           const SizedBox(height: 2),
+
+  //           Text(
+  //             label,
+  //             style: TextStyle(
+  //               fontSize: 11,
+  //               color: selected ? AppColors.primaryColor : Colors.grey,
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 }

@@ -194,6 +194,11 @@ class AppStrings {
   static const String passwordMinLength =
       'Password must be at least 8 characters';
 
+  static const String passwordsDoNotMatch = 'Passwords do not match';
+
+  static const String newPasswordMustDiffer =
+      'New password must be different';
+
   static const String profileUpdated = 'Profile updated successfully!';
 
   // =========================
@@ -311,6 +316,29 @@ class AppStrings {
 
   static const String enterMinimumStock =
       'Enter Minimum Stock';
+
+  // Product form validation
+  static const String productNameRequired = 'Product name is required';
+  static const String categoryRequired = 'Category is required';
+  static const String purchasePriceRequired = 'Purchase price is required';
+  static const String sellingPriceRequired = 'Selling price is required';
+  static const String minimumStockRequired = 'Minimum stock is required';
+  static const String initialStockRequired = 'Initial stock is required';
+  static const String validPriceRequired = 'Enter a valid price';
+  static const String negativePriceNotAllowed = 'Price cannot be negative';
+  static const String validWholeNumberRequired =
+      'Enter a valid whole number';
+  static const String negativeStockNotAllowed = 'Stock cannot be negative';
+  static const String sellingPriceBelowPurchasePrice =
+      'Selling price cannot be less than purchase price';
+  static const String productSelectionRequired = 'Select a product';
+  static const String quantityRequired = 'Quantity is required';
+  static const String quantityMustBePositive =
+      'Quantity must be greater than zero';
+  static const String salePriceMustBePositive =
+      'Selling price must be greater than zero';
+  static const String stockReductionExceedsCurrentStock =
+      'Quantity cannot exceed current stock';
 
   static const String clickHere = 'Click here';
 

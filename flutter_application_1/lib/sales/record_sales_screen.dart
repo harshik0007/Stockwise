@@ -13,13 +13,73 @@ class RecordSalesScreen extends StatefulWidget {
   State<RecordSalesScreen> createState() => _RecordSalesScreenState();
 }
 
+<<<<<<< HEAD
 class _RecordSalesScreenState extends State<RecordSalesScreen>
     with AccountAction<RecordSalesScreen> {
   int? selectedProduct;
+=======
+class _RecordSalesScreenState extends State<RecordSalesScreen> {
+  final _formKey = GlobalKey<FormState>();
+  String? selectedProduct;
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
   final quantityController = TextEditingController();
   final sellingPriceController = TextEditingController();
   final noteController = TextEditingController();
   double totalAmount = 0;
+<<<<<<< HEAD
+=======
+
+  @override
+  void dispose() {
+    quantityController.dispose();
+    sellingPriceController.dispose();
+    noteController.dispose();
+    super.dispose();
+  }
+
+  void _updateTotalAmount() {
+    final quantity = int.tryParse(quantityController.text) ?? 0;
+    final price = double.tryParse(sellingPriceController.text) ?? 0;
+    setState(() => totalAmount = quantity * price);
+  }
+
+  String? _validateProduct(String? value) {
+    if (value == null || value.isEmpty) {
+      return AppStrings.productSelectionRequired;
+    }
+    return null;
+  }
+
+  String? _validateQuantity(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppStrings.quantityRequired;
+    }
+
+    final quantity = int.tryParse(value.trim());
+    if (quantity == null) {
+      return AppStrings.validWholeNumberRequired;
+    }
+    if (quantity <= 0) {
+      return AppStrings.quantityMustBePositive;
+    }
+    return null;
+  }
+
+  String? _validateSellingPrice(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppStrings.sellingPriceRequired;
+    }
+
+    final price = double.tryParse(value.trim());
+    if (price == null || !price.isFinite) {
+      return AppStrings.validPriceRequired;
+    }
+    if (price <= 0) {
+      return AppStrings.salePriceMustBePositive;
+    }
+    return null;
+  }
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
   @override
   void dispose() {
@@ -64,8 +124,10 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
         ),
       ),
 
-      body: Column(
-        children: [
+      body: Form(
+        key: _formKey,
+        child: Column(
+          children: [
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(30, 24, 30, 18),
@@ -81,6 +143,7 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
                     isExpanded: true,
                     value: p?.id,
                     decoration: _inputDecoration(AppStrings.selectProduct),
+                    validator: _validateProduct,
                     icon: const Icon(Icons.keyboard_arrow_down, size: 20),
                     items: data.products
                         .map(
@@ -106,7 +169,11 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
 
                   const SizedBox(height: 10),
 
+<<<<<<< HEAD
                   _buildProductInfo(p),
+=======
+                  _buildProductInfo(),
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
                   const SizedBox(height: 10),
 
@@ -117,11 +184,18 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
 
                   _buildTextField(
                     hintText: AppStrings.enterQuantity,
+<<<<<<< HEAD
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     controller: quantityController,
                     onChanged: (_) => _updateTotalAmount(),
+=======
+                    keyboardType: TextInputType.number,
+                    controller: quantityController,
+                    onChanged: (_) => _updateTotalAmount(),
+                    validator: _validateQuantity,
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                   ),
 
                   const SizedBox(height: 10),
@@ -138,6 +212,10 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
                     ),
                     controller: sellingPriceController,
                     onChanged: (_) => _updateTotalAmount(),
+<<<<<<< HEAD
+=======
+                    validator: _validateSellingPrice,
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                   ),
 
                   const SizedBox(height: 10),
@@ -164,6 +242,7 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
                     width: double.infinity,
                     height: 46,
                     child: ElevatedButton(
+<<<<<<< HEAD
                       onPressed: working
                           ? null
                           : () => perform(() async {
@@ -192,6 +271,12 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
                               );
                               Navigator.pop(context);
                             }),
+=======
+                      onPressed: () {
+                        _formKey.currentState!.validate();
+                        // Backend logic will be added in PSEE.
+                      },
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryColor,
                         foregroundColor: Colors.white,
@@ -216,7 +301,12 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
           ),
 
           // BOTTOM NAVIGATION
+<<<<<<< HEAD
         ],
+=======
+          ],
+        ),
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
       ),
     );
   }
@@ -244,6 +334,18 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
         borderRadius: BorderRadius.circular(7),
         borderSide: BorderSide(color: AppColors.primaryColor),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(7),
+        borderSide: BorderSide(color: AppColors.errorColor),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(7),
+        borderSide: BorderSide(color: AppColors.errorColor),
+      ),
+      errorStyle: TextStyle(
+        fontSize: AppSizes.extraSmall,
+        color: AppColors.errorColor,
+      ),
     );
   }
 
@@ -252,6 +354,7 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
     TextInputType? keyboardType,
     TextEditingController? controller,
     ValueChanged<String>? onChanged,
+<<<<<<< HEAD
   }) {
     return SizedBox(
       height: 36,
@@ -260,7 +363,56 @@ class _RecordSalesScreenState extends State<RecordSalesScreen>
         keyboardType: keyboardType,
         onChanged: onChanged,
         decoration: _inputDecoration(hintText),
+=======
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      onChanged: onChanged,
+      validator: validator,
+      decoration: _inputDecoration(hintText),
+    );
+  }
+
+  Widget _buildProductInfo() {
+    final productCode = switch (selectedProduct) {
+      'Jhumkha' => 'PRD-0002',
+      'Bangles' => 'PRD-0001',
+      _ => '—',
+    };
+    final currentStock = switch (selectedProduct) {
+      'Jhumkha' => '500',
+      'Bangles' => '1000',
+      _ => '—',
+    };
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(7),
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
       ),
+      child: Column(
+        children: [
+          _buildInfoRow(AppStrings.productCode, productCode),
+          const SizedBox(height: 5),
+          _buildInfoRow(AppStrings.currentStock, currentStock),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 11)),
+        Text(value, style: const TextStyle(fontSize: 11)),
+      ],
     );
   }
 

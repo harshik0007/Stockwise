@@ -127,6 +127,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen>
                 height: 48,
 
                 child: ElevatedButton(
+<<<<<<< HEAD
                   onPressed: working
                       ? null
                       : () => perform(() async {
@@ -146,6 +147,20 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen>
                             ),
                           );
                         }),
+=======
+                  onPressed: () {
+                    print("LOGIN BUTTON CLICKED");
+
+                    if (_formKey.currentState!.validate()) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const EnterOtp()),
+                      );
+                    } else {
+                      print("VALIDATION FAILED");
+                    }
+                  },
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryColor,

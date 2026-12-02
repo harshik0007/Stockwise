@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/resources/app_colors.dart';
 import 'package:flutter_application_1/resources/app_strings.dart';
 import 'package:flutter_application_1/resources/app_text_size.dart';
+<<<<<<< HEAD
 import 'package:flutter_application_1/navigation/main_screen.dart';
+=======
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 import 'package:image_picker/image_picker.dart';
 
 class RegisterScreen extends StatefulWidget {

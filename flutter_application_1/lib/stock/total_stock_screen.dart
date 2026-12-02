@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
+<<<<<<< HEAD
+=======
+import 'all_categories_screen.dart';
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 import 'low_stock_screen.dart';
 
 class TotalStockScreen extends StatelessWidget {
@@ -65,6 +69,7 @@ class TotalStockScreen extends StatelessWidget {
                           );
                         },
                         child: Container(
+<<<<<<< HEAD
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 6,
@@ -80,7 +85,24 @@ class TotalStockScreen extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                               color: AppColors.warningColor,
                             ),
+=======
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.warningBackground,
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Text(
+                          AppStrings.lowStockList,
+                          style: TextStyle(
+                            fontSize: AppSizes.extraSmall,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.warningColor,
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                           ),
+                        ),
                         ),
                       ),
                     ],
@@ -217,6 +239,32 @@ class TotalStockScreen extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+<<<<<<< HEAD
+=======
+
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(4),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AllCategoriesScreen(),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            AppStrings.viewAll,
+                            style: TextStyle(
+                              fontSize: AppSizes.extraSmall,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryColor,
+                            ),
+                          ),
+                        ),
+                      ),
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     ],
                   ),
 
@@ -321,4 +369,8 @@ class TotalStockScreen extends StatelessWidget {
       ),
     );
   }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 }

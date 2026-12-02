@@ -4,7 +4,10 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   file_selector_linux
+<<<<<<< HEAD
   flutter_secure_storage_linux
+=======
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

@@ -1,6 +1,9 @@
+<<<<<<< HEAD
 import '../data/repositories/user_repository.dart';
 import '../data/repositories/inventory_repository.dart';
 import '../stock/low_stock_screen.dart';
+=======
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/product/product_screen.dart';
 import 'package:flutter_application_1/stock/total_stock_screen.dart';
@@ -13,10 +16,14 @@ import 'package:flutter_application_1/sales/sales_screen.dart';
 import 'package:flutter_application_1/user/settings_screen.dart';
 
 class MainScreen extends StatefulWidget {
+<<<<<<< HEAD
   const MainScreen({
     super.key,
     this.initialIndex = 0,
   });
+=======
+  const MainScreen({super.key, this.initialIndex = 0});
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
   final int initialIndex;
 
@@ -27,6 +34,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   late int currentIndex = widget.initialIndex;
 
+<<<<<<< HEAD
   @override
   void initState() {
     super.initState();
@@ -62,6 +70,8 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+=======
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
   final List<Widget> screens = const [
     DashboardScreen(),
     ProductScreen(),
@@ -75,9 +85,13 @@ class _MainScreenState extends State<MainScreen> {
     return Scaffold(
       // Current screen
       body: currentIndex == 0
+<<<<<<< HEAD
           ? DashboardScreen(
               onProductsTap: () => setState(() => currentIndex = 1),
             )
+=======
+          ? DashboardScreen(onProductsTap: () => setState(() => currentIndex = 1))
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
           : screens[currentIndex],
 
       // ONLY ONE NAVIGATION BAR

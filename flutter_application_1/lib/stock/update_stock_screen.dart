@@ -14,6 +14,7 @@ class UpdateStockScreen extends StatefulWidget {
   State<UpdateStockScreen> createState() => _UpdateStockScreenState();
 }
 
+<<<<<<< HEAD
 class _UpdateStockScreenState extends State<UpdateStockScreen>
     with AccountAction<UpdateStockScreen> {
   late int? selectedProduct = widget.productId;
@@ -26,7 +27,50 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
     super.dispose();
   }
 
+=======
+class _UpdateStockScreenState extends State<UpdateStockScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _quantityController = TextEditingController();
+  String? selectedProduct;
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
   bool addStock = true;
+
+  int? get _currentStock => switch (selectedProduct) {
+    'Bangles' => 1000,
+    'Jhumkha' => 500,
+    _ => null,
+  };
+
+  @override
+  void dispose() {
+    _quantityController.dispose();
+    super.dispose();
+  }
+
+  String? _validateProduct(String? value) {
+    if (value == null || value.isEmpty) {
+      return AppStrings.productSelectionRequired;
+    }
+    return null;
+  }
+
+  String? _validateQuantity(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppStrings.quantityRequired;
+    }
+
+    final quantity = int.tryParse(value.trim());
+    if (quantity == null) {
+      return AppStrings.validWholeNumberRequired;
+    }
+    if (quantity <= 0) {
+      return AppStrings.quantityMustBePositive;
+    }
+    if (!addStock && _currentStock != null && quantity > _currentStock!) {
+      return AppStrings.stockReductionExceedsCurrentStock;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) => InventoryView(builder: _content);
@@ -48,9 +92,11 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
         ),
       ),
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(38, 30, 38, 20),
-        child: Column(
+      body: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(38, 30, 38, 20),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Product
@@ -72,7 +118,20 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: AppColors.errorColor),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: AppColors.errorColor),
+                ),
+                errorStyle: TextStyle(
+                  fontSize: AppSizes.extraSmall,
+                  color: AppColors.errorColor,
+                ),
               ),
+<<<<<<< HEAD
               items: data.products
                   .map(
                     (p) => DropdownMenuItem<int>(
@@ -84,6 +143,13 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
                     ),
                   )
                   .toList(),
+=======
+              validator: _validateProduct,
+              items: const [
+                DropdownMenuItem(value: 'Bangles', child: Text('Bangles')),
+                DropdownMenuItem(value: 'Jhumkha', child: Text('Jhumkha')),
+              ],
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
               onChanged: (value) {
                 setState(() {
                   selectedProduct = value;
@@ -114,7 +180,11 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
                         ),
                       ),
                       Text(
+<<<<<<< HEAD
                         p?.stock.toString() ?? '-',
+=======
+                        _currentStock?.toString() ?? '—',
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                         style: TextStyle(
                           fontSize: AppSizes.body,
                           fontWeight: FontWeight.bold,
@@ -136,7 +206,15 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
                         ),
                       ),
                       Text(
+<<<<<<< HEAD
                         p?.code ?? '-',
+=======
+                        selectedProduct == null
+                            ? '—'
+                            : selectedProduct == 'Jhumkha'
+                            ? 'PRD-0002'
+                            : 'PRD-0001',
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                         style: TextStyle(
                           fontSize: AppSizes.body,
                           fontWeight: FontWeight.bold,
@@ -158,7 +236,11 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
                         ),
                       ),
                       Text(
+<<<<<<< HEAD
                         p?.minimum.toString() ?? '-',
+=======
+                        selectedProduct == null ? '—' : '100',
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                         style: TextStyle(
                           fontSize: AppSizes.body,
                           fontWeight: FontWeight.bold,
@@ -216,15 +298,33 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
 
             const SizedBox(height: 6),
 
+<<<<<<< HEAD
             TextField(
               controller: quantityController,
+=======
+            TextFormField(
+              controller: _quantityController,
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 hintText: AppStrings.enterQuantity,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: AppColors.errorColor),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: AppColors.errorColor),
+                ),
+                errorStyle: TextStyle(
+                  fontSize: AppSizes.extraSmall,
+                  color: AppColors.errorColor,
+                ),
               ),
+              validator: _validateQuantity,
             ),
 
             const SizedBox(height: 16),
@@ -258,6 +358,7 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
+<<<<<<< HEAD
                 onPressed: working
                     ? null
                     : () => perform(() async {
@@ -280,6 +381,12 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
                         );
                         Navigator.pop(context);
                       }),
+=======
+                onPressed: () {
+                  _formKey.currentState!.validate();
+                  // Update stock logic will come later
+                },
+>>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryColor,
                   foregroundColor: Colors.white,
@@ -296,7 +403,8 @@ class _UpdateStockScreenState extends State<UpdateStockScreen>
                 ),
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
