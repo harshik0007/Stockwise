@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter_application_1/data/database/app_database.dart';
@@ -7,8 +9,14 @@ import 'package:flutter_application_1/data/models/inventory.dart';
 import 'package:flutter_application_1/data/repositories/inventory_repository.dart';
 import 'package:flutter_application_1/data/repositories/user_repository.dart';
 import 'package:flutter_application_1/data/email_verification.dart';
+import 'package:flutter_application_1/product/price_range.dart';
 
 void main() {
+  test('Signed-out inventory load reports an async account error', () async {
+    final result = InventoryRepository.load();
+    await expectLater(result, throwsA(isA<AccountError>()));
+  });
+
   test('Upgrade, stock, sales, historical revenue and owner isolation', () async {
     final directory = await Directory.systemTemp.createTemp('stockwise-test-');
     databaseFactory = databaseFactoryFfiNoIsolate;
@@ -46,9 +54,10 @@ void main() {
     await db.setVersion(1);
     await db.close();
     db = await AppDatabase.open();
-    expect(await db.getVersion(), 2);
+    expect(await db.getVersion(), 3);
     expect((await db.query('users')).length, 2);
     UserRepository.current = alice;
+    expect((await InventoryRepository.load()).products, isEmpty);
     Future<void> add(String opening) => InventoryRepository.saveProduct(
       name: 'Bangles',
       category: 'Jewellery',
@@ -57,11 +66,53 @@ void main() {
       price: '149.50',
       minimum: '10',
       opening: opening,
+      image: Uint8List.fromList([1, 2, 3]),
     );
     await add('13');
     var data = await InventoryRepository.load();
     final product = data.products.single;
     expect(product.code, 'PRD-0001');
+    expect(product.image, [1, 2, 3]);
+    // Older builds saved full-resolution images that do not fit in an Android
+    // SQLite cursor row. Exercise several chunks and a partial final chunk.
+    final legacyPhoto = Uint8List(3 * 1024 * 1024 + 17);
+    for (var i = 0; i < legacyPhoto.length; i++) {
+      legacyPhoto[i] = i % 251;
+    }
+    await db.update(
+      'products',
+      {'image': legacyPhoto},
+      where: 'product_id = ?',
+      whereArgs: [product.id],
+    );
+    InventoryRepository.refresh();
+    expect(
+      (await InventoryRepository.load()).products.single.image,
+      legacyPhoto,
+    );
+    // Simulate an incomplete inventory schema while preserving existing stock.
+    await db.execute('DROP TABLE sales');
+    await db.setVersion(2);
+    await db.close();
+    db = await AppDatabase.open();
+    expect(await db.getVersion(), 3);
+    expect((await db.query('users')).length, 2);
+    expect((await db.query('products')).single['product_id'], product.id);
+    expect((await db.query('stock_movements')).single['quantity_change'], 13);
+    expect(await db.query('sales'), isEmpty);
+    expect(
+      await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE name = 'sales_product_date'",
+      ),
+      isNotEmpty,
+    );
+    expect(product.matchesSearch('bangles'), isTrue);
+    expect(product.matchesSearch('prd-0001'), isTrue);
+    expect(product.matchesSearch('jewellery'), isTrue);
+    expect(product.matchesSearch('watch'), isFalse);
+    expect(data.categories, {'Jewellery': 13});
+    expect(PriceRangePage.includes(2, product.price), isTrue);
+    expect(PriceRangePage.includes(1, product.price), isFalse);
     expect(
       await InventoryRepository.changeStock(
         product.id,
@@ -106,6 +157,11 @@ void main() {
       price: '160',
       minimum: '10',
     );
+    final edited = (await InventoryRepository.load()).products.single;
+    expect(edited.name, 'Gold bangles');
+    expect(edited.price, 16000);
+    expect(edited.stock, 11);
+    expect(edited.matchesSearch('gold'), isTrue);
     final june = DateTime(2026, 6, 30, 23, 59);
     await db.update('sales', {'sold_at': june.millisecondsSinceEpoch});
     await InventoryRepository.archive(product.id);
@@ -136,5 +192,30 @@ void main() {
     await add('0');
     expect((await InventoryRepository.load()).products.single.code, 'PRD-0001');
     expect(parseMoney('0.05'), 5);
+    await expectLater(
+      Future.sync(() => parseMoney('1.234')),
+      throwsA(isA<AccountError>()),
+    );
+
+    FlutterSecureStorage.setMockInitialValues({});
+    await UserRepository.reset(alice.email, 'OriginalPass123');
+    await UserRepository.login(alice.username, 'OriginalPass123');
+    await expectLater(
+      UserRepository.changePassword(alice.email, 'WrongPass123', 'NewPass123'),
+      throwsA(isA<AccountError>()),
+    );
+    await UserRepository.changePassword(
+      alice.email,
+      'OriginalPass123',
+      'NewPass123',
+    );
+    await UserRepository.logout();
+    await expectLater(
+      UserRepository.login(alice.email, 'OriginalPass123'),
+      throwsA(isA<AccountError>()),
+    );
+    await UserRepository.login(alice.email, 'NewPass123');
+    expect(UserRepository.current?.id, alice.id);
+    await UserRepository.logout();
   });
 }

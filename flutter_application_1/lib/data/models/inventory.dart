@@ -50,6 +50,11 @@ class Product {
   final Uint8List? image;
   final DateTime created, updated;
   bool get low => stock <= minimum;
+
+  bool matchesSearch(String query) =>
+      name.toLowerCase().contains(query) ||
+      code.toLowerCase().contains(query) ||
+      category.toLowerCase().contains(query);
 }
 
 class Sale {
@@ -132,13 +137,12 @@ class Inventory {
 
   List<DateTime> get months {
     final current = monthOf(DateTime.now());
-    final first = sales.isEmpty ? current : monthOf(sales.last.date);
+    final oldest = sales.isEmpty ? current : monthOf(sales.last.date);
+    final newest = sales.isEmpty ? current : monthOf(sales.first.date);
+    final first = oldest.isBefore(current) ? oldest : current;
+    final last = newest.isAfter(current) ? newest : current;
     return [
-      for (
-        var d = current;
-        !d.isBefore(first);
-        d = DateTime(d.year, d.month - 1)
-      )
+      for (var d = last; !d.isBefore(first); d = DateTime(d.year, d.month - 1))
         d,
     ];
   }

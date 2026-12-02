@@ -2,6 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/resources/app_colors.dart';
 import 'package:flutter_application_1/resources/app_strings.dart';
 import 'package:flutter_application_1/resources/app_text_size.dart';
+import '../data/email_verification.dart';
+import 'account_action.dart';
+
+Future<bool> verifyMailbox(BuildContext context, String email) async {
+  if (!context.mounted) return false;
+  return await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EnterOtp(email: email),
+        ),
+      ) ??
+      false;
+}
 
 class EnterOtp extends StatefulWidget {
   const EnterOtp({super.key, required this.email});
@@ -202,12 +215,15 @@ class _EnterOtpState extends State<EnterOtp> with AccountAction<EnterOtp> {
                 alignment: Alignment.center,
 
                 child: TextButton(
-                  onPressed: () {
-                    // back to login
-                  },
-
-                  child: const Text(
-                    AppStrings.back_to_login,
+                  onPressed: (working || sendingCode)
+                      ? null
+                      : () => perform(() => _sendCode(showSuccess: true)),
+                  child: Text(
+                    sendingCode
+                        ? 'Sending code…'
+                        : deliveryError == null
+                        ? 'Resend code'
+                        : 'Retry sending code',
                     style: TextStyle(
                       color: AppColors.primaryColor,
                       fontWeight: FontWeight.bold,

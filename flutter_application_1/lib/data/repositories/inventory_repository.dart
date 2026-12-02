@@ -12,13 +12,20 @@ class InventoryRepository {
       (throw const AccountError('Please log in.'));
   static Future<Inventory>? _cached;
   static int? _cachedOwner;
+  // Keep individual SQLite result rows below Android's CursorWindow limit.
+  static const _photoChunkSize = 256 * 1024;
   static void refresh() {
     _cached = null;
     revision.value++;
   }
 
   static Future<Inventory> load() {
-    final owner = _owner;
+    final owner = UserRepository.current?.id;
+    if (owner == null) {
+      return Future.error(
+        const AccountError('Please log in to view inventory.'),
+      );
+    }
     if (_cachedOwner != owner) {
       _cached = null;
       _cachedOwner = owner;
@@ -29,20 +36,41 @@ class InventoryRepository {
   static Future<Inventory> _read(int owner) async {
     final db = await AppDatabase.open();
     return db.transaction((txn) async {
-      final products = await txn.query(
-        'products',
-        where: 'user_id=? AND archived=0',
-        whereArgs: [owner],
-        orderBy: 'product_id DESC',
+      final rows = await txn.rawQuery(
+        '''
+        SELECT product_id, product_code, name, category, description,
+          purchase_paise, selling_paise, current_stock, minimum_stock,
+          created_at, updated_at, length(image) AS image_size,
+          CASE WHEN length(image) <= ? THEN image END AS image
+        FROM products
+        WHERE user_id = ? AND archived = 0
+        ORDER BY product_id DESC
+        ''',
+        [_photoChunkSize, owner],
       );
+      final products = <Product>[];
+      for (final row in rows) {
+        final size = row['image_size'] as int?;
+        if (size == null || size <= _photoChunkSize) {
+          products.add(Product.fromRow(row));
+          continue;
+        }
+        final bytes = Uint8List(size);
+        for (var offset = 0; offset < size; offset += _photoChunkSize) {
+          final chunk = await txn.rawQuery(
+            'SELECT substr(image, ?, ?) AS chunk FROM products WHERE product_id = ?',
+            [offset + 1, _photoChunkSize, row['product_id']],
+          );
+          final part = chunk.single['chunk'] as Uint8List;
+          bytes.setRange(offset, offset + part.length, part);
+        }
+        products.add(Product.fromRow({...row, 'image': bytes}));
+      }
       final sales = await txn.rawQuery(
         'SELECT s.*,p.product_code FROM sales s JOIN products p ON p.product_id=s.product_id WHERE p.user_id=? ORDER BY sold_at DESC,sale_id DESC',
         [owner],
       );
-      return Inventory(
-        products.map(Product.fromRow).toList(),
-        sales.map(Sale.fromRow).toList(),
-      );
+      return Inventory(products, sales.map(Sale.fromRow).toList());
     });
   }
 

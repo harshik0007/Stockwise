@@ -25,7 +25,7 @@ class UserRepository {
   static const storage = FlutterSecureStorage();
   static const sessionKey = 'stockwise.owner';
   static AppUser? current;
-  static bool startupStockChecked=false;
+  static bool startupStockChecked = false;
 
   static Future<String> _hash(String password) async {
     if (password.length < 8) {
@@ -112,7 +112,7 @@ class UserRepository {
     }
     final owner = AppUser.fromRow(rows.first);
     await storage.write(key: sessionKey, value: owner.id.toString());
-    startupStockChecked=false;
+    startupStockChecked = false;
     current = owner;
   }
 
@@ -132,7 +132,7 @@ class UserRepository {
   static Future<void> logout() async {
     await storage.delete(key: sessionKey);
     current = null;
-    startupStockChecked=false;
+    startupStockChecked = false;
   }
 
   static Future<void> updateProfile(Map<String, Object?> fields) async {
@@ -172,19 +172,34 @@ class UserRepository {
     String old,
     String password,
   ) async {
-    final owner = current!;
+    final owner = current;
+    if (owner == null) throw const AccountError('Please log in.');
     if (email.trim().toLowerCase() != owner.email.toLowerCase()) {
       throw const AccountError('Enter your registered email.');
     }
     final db = await AppDatabase.open();
-    final row = (await db.query(
+    final rows = await db.query(
       'users',
+      columns: ['password_hash'],
       where: 'user_id = ?',
       whereArgs: [owner.id],
-    )).single;
-    if (!await _matches(old, row['password_hash'] as String)) {
+    );
+    if (rows.isEmpty) throw const AccountError('Account unavailable.');
+    final previousHash = rows.single['password_hash'] as String;
+    if (!await _matches(old, previousHash)) {
       throw const AccountError('Current password is incorrect.');
     }
-    await reset(owner.email, password);
+    if (old == password) {
+      throw const AccountError('Choose a different new password.');
+    }
+    final count = await db.update(
+      'users',
+      {'password_hash': await _hash(password)},
+      where: 'user_id = ? AND password_hash = ?',
+      whereArgs: [owner.id, previousHash],
+    );
+    if (count != 1) {
+      throw const AccountError('The password changed. Please try again.');
+    }
   }
 }

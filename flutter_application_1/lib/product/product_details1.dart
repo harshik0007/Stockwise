@@ -1,12 +1,8 @@
-<<<<<<< HEAD
 import '../widgets/inventory_view.dart';
-=======
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/resources/app_colors.dart';
 import 'package:flutter_application_1/resources/app_strings.dart';
 import 'package:flutter_application_1/resources/app_text_size.dart';
-<<<<<<< HEAD
 
 import 'edit_product.dart';
 import 'delete_product.dart';
@@ -36,71 +32,6 @@ class ProductDetailsPage extends StatelessWidget {
     final p = data.product(productId);
     if (p == null)
       return const Scaffold(body: Center(child: Text('Product archived.')));
-=======
-import 'edit_product.dart';
-import 'delete_product.dart';
-
-class ProductDetailsPage extends StatelessWidget {
-  final String productName;
-  final String productCode;
-  final String category;
-  final String purchasePrice;
-  final String sellingPrice;
-  final String stock;
-  final String minimumStock;
-  final String description;
-  final String image;
-  final String createdAt;
-  final String updatedAt;
-
-  const ProductDetailsPage({
-    super.key,
-    required this.productName,
-    this.productCode = 'PRD-0001',
-    required this.category,
-    required this.purchasePrice,
-    required this.sellingPrice,
-    required this.stock,
-    required this.minimumStock,
-    required this.description,
-    required this.image,
-    this.createdAt = '06 Oct 2026',
-    this.updatedAt = '06 Oct 2026',
-  });
-
-  // =================================================
-  // BACK TO PRODUCT SCREEN
-  // =================================================
-
-  void goToProductScreen(BuildContext context) {
-    Navigator.pop(context);
-  }
-
-  // =================================================
-  // EDIT PRODUCT
-  // =================================================
-
-  void editProduct(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const EditProductPage()),
-    );
-  }
-
-  // =================================================
-  // DELETE PRODUCT
-  // =================================================
-
-  void deleteProduct(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const DeleteProductPage()),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
     return Scaffold(
       backgroundColor: AppColors.white,
 
@@ -162,11 +93,7 @@ class ProductDetailsPage extends StatelessWidget {
           // PRODUCT INFORMATION
           // =================================================
           Expanded(
-<<<<<<< HEAD
             child: SingleChildScrollView(
-=======
-            child: Padding(
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSizes.detailsHorizontalPadding,
               ),
@@ -181,37 +108,10 @@ class ProductDetailsPage extends StatelessWidget {
                       AppSizes.productImageRadius,
                     ),
 
-<<<<<<< HEAD
                     child: ProductPhoto(
                       p,
                       width: AppSizes.productImageWidth,
                       height: AppSizes.productImageHeight,
-=======
-                    child: Image.asset(
-                      image,
-
-                      width: AppSizes.productImageWidth,
-
-                      height: AppSizes.productImageHeight,
-
-                      fit: BoxFit.cover,
-
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: AppSizes.productImageWidth,
-
-                          height: AppSizes.productImageHeight,
-
-                          color: AppColors.white,
-
-                          child: const Icon(
-                            Icons.image,
-                            size: 40,
-                            color: AppColors.grey,
-                          ),
-                        );
-                      },
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     ),
                   ),
 
@@ -219,11 +119,7 @@ class ProductDetailsPage extends StatelessWidget {
                   const SizedBox(height: AppSizes.productNameSpacing),
 
                   Text(
-<<<<<<< HEAD
                     p.name,
-=======
-                    productName,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
                     style: TextStyle(
                       fontSize: AppSizes.productNameSize,
@@ -237,7 +133,6 @@ class ProductDetailsPage extends StatelessWidget {
                   // ================= DETAILS =================
                   const SizedBox(height: AppSizes.detailsTopMargin),
 
-<<<<<<< HEAD
                   detailRow(AppStrings.productCode, p.code),
 
                   // Category
@@ -265,25 +160,6 @@ class ProductDetailsPage extends StatelessWidget {
                       ),
                     ),
                   ),
-=======
-                  detailRow(AppStrings.productCode, productCode),
-
-                  // Category
-                  detailRow(AppStrings.category, category),
-
-                  detailRow(AppStrings.purchasePrice, purchasePrice),
-
-                  detailRow(AppStrings.sellingPrice, sellingPrice),
-
-                  detailRow(AppStrings.currentStock, stock),
-
-                  detailRow(AppStrings.minimumStock, minimumStock),
-
-                  detailRow(AppStrings.description, description),
-
-                  detailRow(AppStrings.createdAt, createdAt),
-                  detailRow(AppStrings.updatedAt, updatedAt),
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                 ],
               ),
             ),
@@ -307,11 +183,7 @@ class ProductDetailsPage extends StatelessWidget {
 
                   child: ElevatedButton(
                     onPressed: () {
-<<<<<<< HEAD
                       editProduct(context, p);
-=======
-                      editProduct(context);
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     },
 
                     style: ElevatedButton.styleFrom(

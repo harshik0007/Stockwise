@@ -24,38 +24,22 @@ class _EditProfileScreenState extends State<EditProfileScreen>
   // ==========================================================
 
   final TextEditingController fullNameController = TextEditingController(
-<<<<<<< HEAD
     text: UserRepository.current!.fullName,
   );
 
   final TextEditingController locationController = TextEditingController(
     text: UserRepository.current!.location,
-=======
-    text: 'Rohit Sharma',
-  );
-
-  final TextEditingController locationController = TextEditingController(
-    text: 'Mumbai, India',
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
   );
 
   final TextEditingController profileImageNameController =
       TextEditingController();
 
   final TextEditingController usernameController = TextEditingController(
-<<<<<<< HEAD
     text: UserRepository.current!.username,
   );
 
   final TextEditingController emailController = TextEditingController(
     text: UserRepository.current!.email,
-=======
-    text: 'rohit',
-  );
-
-  final TextEditingController emailController = TextEditingController(
-    text: 'owner@example.com',
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
   );
 
   final TextEditingController shopNameController = TextEditingController(
@@ -63,11 +47,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
   );
 
   final TextEditingController phoneController = TextEditingController(
-<<<<<<< HEAD
     text: UserRepository.current!.phone,
-=======
-    text: '9876543210',
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
   );
 
   XFile? profileImage;
@@ -489,7 +469,6 @@ class _EditProfileScreenState extends State<EditProfileScreen>
   // UPDATE PROFILE
   // ==========================================================
 
-<<<<<<< HEAD
   Future<void> _updateProfile() => perform(() async {
     if (!_formKey.currentState!.validate()) return;
     final owner = UserRepository.current!;
@@ -512,24 +491,4 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     message(AppStrings.profileUpdated);
     Navigator.pop(context, {'image': profileImage});
   });
-=======
-  void _updateProfile() {
-    // Run all validations
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    // If validation is successful
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.profileUpdated)));
-
-    // Return to Profile screen after update
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) {
-        Navigator.pop(context, {'image': profileImage});
-      }
-    });
-  }
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 }

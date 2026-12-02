@@ -16,17 +16,12 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-<<<<<<< HEAD
 class _ProfileScreenState extends State<ProfileScreen>
     with AccountAction<ProfileScreen> {
   XFile? get profileImage {
     final bytes = UserRepository.current?.image;
     return bytes == null ? null : XFile.fromData(bytes, name: 'Profile photo');
   }
-=======
-class _ProfileScreenState extends State<ProfileScreen> {
-  XFile? profileImage;
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
   @override
   Widget build(BuildContext context) {
@@ -129,13 +124,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // =================================================
               // OWNER NAME
               // =================================================
-<<<<<<< HEAD
               Text(
                 UserRepository.current!.fullName,
-=======
-              const Text(
-                AppStrings.ownerFullName,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
@@ -172,11 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _buildProfileRow(
                       icon: Icons.person_outline,
                       title: AppStrings.fullName,
-<<<<<<< HEAD
                       value: UserRepository.current!.fullName,
-=======
-                      value: AppStrings.ownerFullName,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     ),
 
                     Divider(height: 1, color: Colors.grey.shade400),
@@ -184,11 +170,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _buildProfileRow(
                       icon: Icons.badge_outlined,
                       title: AppStrings.username,
-<<<<<<< HEAD
                       value: UserRepository.current!.username,
-=======
-                      value: AppStrings.ownerUsername,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     ),
 
                     Divider(height: 1, color: Colors.grey.shade400),
@@ -223,22 +205,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: Icons.location_on_outlined,
                       title: AppStrings.location,
                       value: UserRepository.current!.location,
-                    ),
-
-                    Divider(height: 1, color: Colors.grey.shade400),
-
-                    _buildProfileRow(
-                      icon: Icons.home_outlined,
-                      title: AppStrings.shopName,
-                      value: AppStrings.ownerShopName,
-                    ),
-
-                    Divider(height: 1, color: Colors.grey.shade400),
-
-                    _buildProfileRow(
-                      icon: Icons.location_on_outlined,
-                      title: AppStrings.location,
-                      value: AppStrings.ownerLocation,
                     ),
                   ],
                 ),
@@ -279,32 +245,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // =================================================
               // LOGOUT BUTTON
               // =================================================
-              // SizedBox(
-              //   width: double.infinity,
-              //   height: 40,
+              SizedBox(
+                width: double.infinity,
+                height: 40,
 
-              //   child: ElevatedButton.icon(
-              //     onPressed: () {
-              //       _showLogoutDialog(context);
-              //     },
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    _showLogoutDialog(context);
+                  },
 
-              //     icon: const Icon(Icons.logout, size: 18),
+                  icon: const Icon(Icons.logout, size: 18),
 
-              //     label: const Text(AppStrings.logout),
+                  label: const Text(AppStrings.logout),
 
-              //     style: ElevatedButton.styleFrom(
-              //       backgroundColor: Colors.red,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
 
-              //       foregroundColor: Colors.white,
+                    foregroundColor: Colors.white,
 
-              //       elevation: 0,
+                    elevation: 0,
 
-              //       shape: RoundedRectangleBorder(
-              //         borderRadius: BorderRadius.circular(9),
-              //       ),
-              //     ),
-              //   ),
-              // ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                  ),
+                ),
+              ),
 
               const SizedBox(height: 35),
             ],
@@ -323,11 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (result != null && mounted) {
-<<<<<<< HEAD
       setState(() {});
-=======
-      setState(() => profileImage = result['image']);
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
     }
   }
 

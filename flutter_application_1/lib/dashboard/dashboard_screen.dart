@@ -5,10 +5,6 @@ import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
-<<<<<<< HEAD
-=======
-import 'package:flutter_application_1/product/add_product.dart';
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 import 'package:flutter_application_1/sales/record_sales_screen.dart';
 import 'package:flutter_application_1/stock/update_stock_screen.dart';
 
@@ -137,14 +133,10 @@ class DashboardScreen extends StatelessWidget {
                           child: _buildSummaryCard(
                             icon: Icons.inventory_2_outlined,
                             iconColor: Colors.red,
-<<<<<<< HEAD
                             value: data.products
                                 .where((p) => p.stock == 0)
                                 .length
                                 .toString(),
-=======
-                            value: '2',
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                             title: AppStrings.outOfStock,
                             subtitle: AppStrings.items,
                           ),
@@ -154,16 +146,12 @@ class DashboardScreen extends StatelessWidget {
                           child: _buildSummaryCard(
                             icon: Icons.currency_rupee,
                             iconColor: Colors.green,
-<<<<<<< HEAD
                             value: money(
                               data.revenue(
                                 monthOf(now),
                                 DateTime(now.year, now.month + 1),
                               ),
                             ),
-=======
-                            value: '₹5,000',
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                             title: AppStrings.totalSales,
                             subtitle: AppStrings.thisMonth,
                           ),
@@ -233,27 +221,6 @@ class DashboardScreen extends StatelessWidget {
                                   builder: (_) => const UpdateStockScreen(),
                                 ),
                               );
-<<<<<<< HEAD
-=======
-                            },
-                          ),
-                        ),
-
-                        const SizedBox(width: 8),
-
-                        Expanded(
-                          child: _buildActionCard(
-                            icon: Icons.add_box_outlined,
-                            iconColor: Colors.orange,
-                            title: AppStrings.addProduct,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const AddProductPage(),
-                                ),
-                              );
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                             },
                           ),
                         ),

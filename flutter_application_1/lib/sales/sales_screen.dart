@@ -7,14 +7,7 @@ import '../resources/app_text_size.dart';
 import 'analytics_screen.dart';
 import 'record_sales_screen.dart';
 
-<<<<<<< HEAD
 class SalesScreen extends StatefulWidget {
-=======
-import 'analytics_screen.dart';
-import 'record_sales_screen.dart';
-
-class SalesScreen extends StatelessWidget {
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
   const SalesScreen({super.key});
 
   @override
@@ -36,7 +29,6 @@ class _SalesState extends State<SalesScreen> {
         backgroundColor: AppColors.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
-<<<<<<< HEAD
 
         // leading: IconButton(
         //   icon: const Icon(Icons.arrow_back, size: 30),
@@ -44,8 +36,6 @@ class _SalesState extends State<SalesScreen> {
         //     Navigator.pop(context);
         //   },
         // ),
-=======
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
         title: Text(
           AppStrings.sales,
           style: TextStyle(
@@ -115,7 +105,6 @@ class _SalesState extends State<SalesScreen> {
                     },
                   ),
                   const SizedBox(height: 10),
-<<<<<<< HEAD
                   Expanded(
                     child: rows.isEmpty
                         ? const Center(child: Text('No sales this month.'))
@@ -135,31 +124,6 @@ class _SalesState extends State<SalesScreen> {
                             },
                           ),
                   ),
-=======
-
-                  // SALE 1
-                  _buildSaleCard(
-                    date: '19 July 2026',
-                    productCode: 'PRD-0002',
-                    productName: AppStrings.jhumkha,
-                    quantity: '5',
-                    amount: 'Rs.1000',
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  // SALE 2
-                  _buildSaleCard(
-                    date: '19 July 2026',
-                    productCode: 'PRD-0001',
-                    productName: AppStrings.bengals,
-                    quantity: '20',
-                    amount: 'Rs.4000',
-                  ),
-
-                  const Spacer(),
-
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                   // TOTAL SALES + ANALYZE
                   Row(
                     children: [
@@ -202,11 +166,7 @@ class _SalesState extends State<SalesScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-<<<<<<< HEAD
                                 builder: (_) => AnalyticsScreen(initial: month),
-=======
-                                builder: (_) => const AnalyticsScreen(),
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                               ),
                             );
                           },
@@ -238,11 +198,8 @@ class _SalesState extends State<SalesScreen> {
               ),
             ),
           ),
-<<<<<<< HEAD
 
           // BOTTOM NAVIGATION
-=======
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
         ],
       ),
     );
@@ -261,19 +218,15 @@ class _SalesState extends State<SalesScreen> {
   }) {
     return Container(
       width: double.infinity,
-<<<<<<< HEAD
-      height: 74,
+      constraints: const BoxConstraints(minHeight: 74),
       padding: const EdgeInsets.fromLTRB(8, 7, 8, 6),
-=======
-      height: 78,
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 5),
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: Colors.grey.shade200),
         borderRadius: BorderRadius.circular(7),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // DATE + TOP QTY
@@ -294,24 +247,14 @@ class _SalesState extends State<SalesScreen> {
 
           const SizedBox(height: 1),
 
-<<<<<<< HEAD
-=======
-          // PRODUCT CODE
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
           Text(
             '${AppStrings.productCode}: $productCode',
             style: TextStyle(fontSize: 8, color: Colors.grey.shade600),
           ),
 
-<<<<<<< HEAD
           const SizedBox(height: 2),
 
           // PRODUCT
-=======
-          const SizedBox(height: 1),
-
-          // PRODUCT NAME
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
           Text(
             productName,
             style: TextStyle(

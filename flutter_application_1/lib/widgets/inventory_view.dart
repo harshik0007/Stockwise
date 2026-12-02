@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../data/email_verification.dart';
 import '../data/models/inventory.dart';
 import '../data/repositories/inventory_repository.dart';
 export '../data/models/inventory.dart';
@@ -13,15 +15,47 @@ class InventoryView extends StatelessWidget {
     builder: (context, revision, _) => FutureBuilder<Inventory>(
       future: InventoryRepository.load(),
       builder: (context, snapshot) {
-        if (snapshot.hasError)
-          return Center(
-            child: TextButton(
-              onPressed: InventoryRepository.refresh,
-              child: const Text('Could not load inventory. Retry'),
+        if (snapshot.hasError) {
+          final error = snapshot.error;
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      error is AccountError
+                          ? error.message
+                          : 'Could not load inventory.',
+                      textAlign: TextAlign.center,
+                    ),
+                    TextButton(
+                      onPressed: InventoryRepository.refresh,
+                      child: const Text('Retry'),
+                    ),
+                    if (kDebugMode && error is! AccountError)
+                      TextButton(
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                            title: const Text('Inventory error details'),
+                            content: SingleChildScrollView(
+                              child: SelectableText(error.toString()),
+                            ),
+                          ),
+                        ),
+                        child: const Text('Error details'),
+                      ),
+                  ],
+                ),
+              ),
             ),
           );
-        if (!snapshot.hasData)
+        }
+        if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
+        }
         return builder(context, snapshot.requireData);
       },
     ),

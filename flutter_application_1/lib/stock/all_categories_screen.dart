@@ -3,17 +3,16 @@ import 'package:flutter/material.dart';
 import '../resources/app_colors.dart';
 import '../resources/app_strings.dart';
 import '../resources/app_text_size.dart';
+import '../widgets/inventory_view.dart';
 
 class AllCategoriesScreen extends StatelessWidget {
   const AllCategoriesScreen({super.key});
 
-  static const _categories = [
-    (AppStrings.bangles, '895'),
-    (AppStrings.earrings, '403'),
-  ];
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => InventoryView(builder: _content);
+
+  Widget _content(BuildContext context, Inventory data) {
+    final categories = data.categories.entries.toList();
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
@@ -30,10 +29,10 @@ class AllCategoriesScreen extends StatelessWidget {
       ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-        itemCount: _categories.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemCount: categories.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
-          final (category, count) = _categories[index];
+          final MapEntry(key: category, value: count) = categories[index];
           return Container(
             height: 44,
             width: double.infinity,
@@ -46,11 +45,14 @@ class AllCategoriesScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  category,
-                  style: TextStyle(
-                    fontSize: AppSizes.extraSmall,
-                    fontWeight: FontWeight.w500,
+                Expanded(
+                  child: Text(
+                    category,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppSizes.extraSmall,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 Text(

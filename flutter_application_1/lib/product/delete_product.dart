@@ -223,28 +223,10 @@ class _DeleteProductState extends State<DeleteProductPage>
 
   // ================= DELETE FUNCTION =================
 
-<<<<<<< HEAD
   Future<void> deleteProduct() => perform(() async {
     await InventoryRepository.archive(widget.productId);
     if (!mounted) return;
     message(AppStrings.productDeleted);
     Navigator.pop(context, true);
   });
-=======
-  void deleteProduct(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(AppStrings.productDeleted),
-
-        backgroundColor: AppColors.errorColor,
-
-        duration: Duration(seconds: 2),
-      ),
-    );
-
-    Future.delayed(const Duration(milliseconds: 500), () {
-      Navigator.pop(context);
-    });
-  }
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 }

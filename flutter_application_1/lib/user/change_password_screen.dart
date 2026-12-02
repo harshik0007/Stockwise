@@ -12,10 +12,9 @@ class ChangePasswordScreen extends StatefulWidget {
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
-<<<<<<< HEAD
 class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     with AccountAction<ChangePasswordScreen> {
-  final email = TextEditingController(text: UserRepository.current!.email);
+  final email = TextEditingController(text: UserRepository.current?.email);
   final old = TextEditingController();
   final replacement = TextEditingController();
   final confirmation = TextEditingController();
@@ -27,74 +26,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     confirmation.dispose();
     super.dispose();
   }
-=======
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _oldPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
 
   bool oldPasswordVisible = false;
   bool newPasswordVisible = false;
   bool confirmPasswordVisible = false;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _oldPasswordController.dispose();
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
-
-  String? _validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return AppStrings.emailRequired;
-    }
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
-      return AppStrings.validEmail;
-    }
-    return null;
-  }
-
-  String? _validateOldPassword(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return AppStrings.passwordRequired;
-    }
-    return null;
-  }
-
-  String? _validateNewPassword(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return AppStrings.passwordRequired;
-    }
-    if (value.length < 8) {
-      return AppStrings.passwordMinLength;
-    }
-    if (value == _oldPasswordController.text) {
-      return AppStrings.newPasswordMustDiffer;
-    }
-    return null;
-  }
-
-  String? _validateConfirmPassword(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return AppStrings.passwordRequired;
-    }
-    if (value != _newPasswordController.text) {
-      return AppStrings.passwordsDoNotMatch;
-    }
-    return null;
-  }
-
-  void _submitChangePassword() {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-    // Backend/password update will be added in PSEE.
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,12 +58,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         ),
       ),
 
-      body: Form(
-        key: _formKey,
-        child: Column(
-          children: [
+      body: Column(
+        children: [
           Expanded(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(30, 38, 30, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,8 +75,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     hintText: 'abc@gmail.com',
                     prefixIcon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
-                    controller: _emailController,
-                    validator: _validateEmail,
                   ),
 
                   const SizedBox(height: 7),
@@ -155,12 +86,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
                   _buildPasswordField(
                     hintText: '***********',
-<<<<<<< HEAD
                     controller: old,
-=======
-                    controller: _oldPasswordController,
-                    validator: _validateOldPassword,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     visible: oldPasswordVisible,
                     onVisibilityChanged: () {
                       setState(() {
@@ -178,12 +104,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
                   _buildPasswordField(
                     hintText: '***********',
-<<<<<<< HEAD
                     controller: replacement,
-=======
-                    controller: _newPasswordController,
-                    validator: _validateNewPassword,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     visible: newPasswordVisible,
                     onVisibilityChanged: () {
                       setState(() {
@@ -201,12 +122,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
                   _buildPasswordField(
                     hintText: '***********',
-<<<<<<< HEAD
                     controller: confirmation,
-=======
-                    controller: _confirmPasswordController,
-                    validator: _validateConfirmPassword,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                     visible: confirmPasswordVisible,
                     onVisibilityChanged: () {
                       setState(() {
@@ -215,14 +131,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     },
                   ),
 
-                  const Spacer(),
+                  const SizedBox(height: 24),
 
                   // CHANGE PASSWORD BUTTON
                   SizedBox(
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-<<<<<<< HEAD
                       onPressed: working
                           ? null
                           : () => perform(() async {
@@ -239,9 +154,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               message('Password changed.');
                               Navigator.pop(context);
                             }),
-=======
-                      onPressed: _submitChangePassword,
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryColor,
                         foregroundColor: Colors.white,
@@ -266,13 +178,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           ),
 
           // BOTTOM NAVIGATION
-<<<<<<< HEAD
         ],
-=======
-          
-          ],
-        ),
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
       ),
     );
   }
@@ -290,24 +196,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget _buildTextField({
     required String hintText,
     required IconData prefixIcon,
-    required TextEditingController controller,
-    required String? Function(String?) validator,
     TextInputType? keyboardType,
   }) {
-<<<<<<< HEAD
     return SizedBox(
       height: 35,
       child: TextField(
         controller: email,
         keyboardType: keyboardType,
         decoration: InputDecoration(
-=======
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      validator: validator,
-      decoration: InputDecoration(
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
           hintText: hintText,
           hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
           prefixIcon: Icon(prefixIcon, size: 16),
@@ -322,26 +218,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             borderRadius: BorderRadius.circular(7),
             borderSide: BorderSide(color: AppColors.primaryColor, width: 1.5),
           ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(7),
-            borderSide: BorderSide(color: AppColors.errorColor, width: 1.5),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(7),
-            borderSide: BorderSide(color: AppColors.errorColor, width: 1.5),
-          ),
-          errorStyle: TextStyle(
-            fontSize: AppSizes.extraSmall,
-            color: AppColors.errorColor,
-          ),
         ),
+      ),
     );
   }
 
   Widget _buildPasswordField({
     required String hintText,
     required TextEditingController controller,
-<<<<<<< HEAD
     required bool visible,
     required VoidCallback onVisibilityChanged,
   }) {
@@ -351,17 +235,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         controller: controller,
         obscureText: !visible,
         decoration: InputDecoration(
-=======
-    required String? Function(String?) validator,
-    required bool visible,
-    required VoidCallback onVisibilityChanged,
-  }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: !visible,
-      validator: validator,
-      decoration: InputDecoration(
->>>>>>> 3bde77c9d1338dcc2946e05d41285fd1bb87d238
           hintText: hintText,
           hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
 
@@ -387,19 +260,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             borderRadius: BorderRadius.circular(7),
             borderSide: BorderSide(color: AppColors.primaryColor, width: 1.5),
           ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(7),
-            borderSide: BorderSide(color: AppColors.errorColor, width: 1.5),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(7),
-            borderSide: BorderSide(color: AppColors.errorColor, width: 1.5),
-          ),
-          errorStyle: TextStyle(
-            fontSize: AppSizes.extraSmall,
-            color: AppColors.errorColor,
-          ),
         ),
+      ),
     );
   }
 

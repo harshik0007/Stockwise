@@ -14,7 +14,7 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  late DateTime startMonth = widget.initial ?? monthOf(DateTime.now());
+  late DateTime startMonth = monthOf(widget.initial ?? DateTime.now());
   late DateTime endMonth = startMonth;
   bool leastFirst = false;
   @override
@@ -283,7 +283,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     required ValueChanged<DateTime?> onChanged,
   }) {
     return DropdownButtonFormField<DateTime>(
-      value: value,
+      initialValue: value,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: const Icon(Icons.calendar_month_outlined, size: 18),
